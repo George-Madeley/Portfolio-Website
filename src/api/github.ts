@@ -47,13 +47,17 @@ type OctokitResponse<Route extends OctokitRoute> = Awaited<
  * and centralizes error handling for GitHub API requests.
  * @param route - The API route to request, e.g. "GET /repos/{owner}/{repo}"
  * @param options - The options to pass to octokit.request
+ * @param cache - Optional Next.js fetch cache settings. `revalidate` is the
+ * cache lifetime in seconds. Without it, the response is fetched once at build
+ * time for statically prerendered pages and never refreshed.
  * @returns A Result type containing the response data or an error. The success
  * case also includes the response headers and URL, which can be useful for
  * pagination and debugging.
  */
 export default async function gitHubFetch<Route extends OctokitRoute>(
   route: Route,
-  options?: OctokitOptions<Route>
+  options?: OctokitOptions<Route>,
+  cache?: { revalidate: number }
 ): Promise<
   Result<
     OctokitResponse<Route>["data"],
@@ -64,7 +68,15 @@ export default async function gitHubFetch<Route extends OctokitRoute>(
   >
 > {
   try {
-    const response = await octokit.request(route, options);
+    const response = await octokit.request(route, {
+      ...options,
+      ...(cache && {
+        request: {
+          fetch: (url: string | URL | Request, init?: RequestInit) =>
+            fetch(url, { ...init, next: { revalidate: cache.revalidate } }),
+        },
+      }),
+    } as OctokitOptions<Route>);
 
     return {
       success: true,

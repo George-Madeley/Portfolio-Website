@@ -11,15 +11,22 @@ interface VersionTagProps extends ChipProps {
 export default async function VersionTag(props: VersionTagProps) {
   const { owner, repo, ...chipProps } = props;
 
-  const tags = await gitHubFetch("GET /repos/{owner}/{repo}/tags", {
-    owner: owner,
-    repo: repo,
-    headers: {
-      "X-GitHub-Api-Version": "2022-11-28",
+  // The latest release excludes the prereleases that `develop` publishes, and
+  // unlike the tags list it is not an arbitrary ordering. Revalidating hourly
+  // stops the version freezing at whatever existed when the page was built.
+  const release = await gitHubFetch(
+    "GET /repos/{owner}/{repo}/releases/latest",
+    {
+      owner: owner,
+      repo: repo,
+      headers: {
+        "X-GitHub-Api-Version": "2022-11-28",
+      },
     },
-  });
+    { revalidate: 3600 }
+  );
 
-  if (!tags.success || tags.data.at(0) === undefined) {
+  if (!release.success) {
     return (
       <Chip
         color="error"
@@ -29,5 +36,5 @@ export default async function VersionTag(props: VersionTagProps) {
       />
     );
   }
-  return <Chip {...chipProps} label={tags.data.at(0)?.name ?? "N/A"} />;
+  return <Chip {...chipProps} label={release.data.tag_name} />;
 }
