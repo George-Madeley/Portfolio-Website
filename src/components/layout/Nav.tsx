@@ -58,6 +58,7 @@ export default function Nav() {
         <StyledToggleButtonGroup>
           {links.map((link) => (
             <ToggleButton
+              aria-label={link.label}
               color="primary"
               href={link.href}
               key={link.href}
