@@ -50,7 +50,9 @@ export default function Error({
               <Alert severity="error" sx={{ width: "100%", overflowX: "auto" }}>
                 <Typography variant="subtitle2">{error.name}</Typography>
                 <Typography>{error.message}</Typography>
-                {error.stack && <pre>{error.stack}</pre>}
+                {process.env.NODE_ENV !== "production" && error.stack && (
+                  <pre>{error.stack}</pre>
+                )}
               </Alert>
               <Stack direction={{ xs: "column", sm: "row" }} gap={1}>
                 <Button onClick={handleClick}>Reset</Button>
