@@ -14,6 +14,7 @@ import CopyButton from "~/components/CopyButton";
 import Footer from "~/components/layout/Footer";
 import Nav from "~/components/layout/Nav";
 import SocialLinks from "~/components/SocialLinks";
+import MotionProvider from "~/providers/MotionProvider";
 import { roboto } from "~/style/font";
 import theme from "~/style/theme";
 
@@ -89,71 +90,73 @@ export default function RootLayout({
             theme={theme}
           >
             <CssBaseline />
-            <Nav />
-            <main>{children}</main>
-            <Footer
-              sections={[
-                {
-                  title: "Jobs",
-                  gridProps: { size: { xs: 12, sm: 6 } },
-                  items: [
-                    {
-                      title: "Atlantic Technology Ltd",
-                      link: "https://www.atlantictechnology.co.uk/",
-                    },
-                    {
-                      title: "Biodevices Without Borders",
-                      link: "https://bathbiodevices.com/",
-                    },
-                    {
-                      title: "British Telecommunications",
-                      link: "https://www.bt.com/",
-                    },
-                  ],
-                },
-                {
-                  title: "Projects",
-                  gridProps: { size: { xs: 12, sm: 6 } },
-                  items: [
-                    {
-                      title: "EE40140-Magnetic-Induction-Tomography",
-                      link: "/projects/EE40140-Magnetic-Induction-Tomography?owner=George-Madeley",
-                    },
-                    {
-                      title: "GameDevTV-Unity3D-RealmRush",
-                      link: "/projects/GameDevTV-Unity3D-RealmRush?owner=George-Madeley",
-                    },
-                    {
-                      title: "Biodevices App",
-                      link: "/projects/App?owner=Bath-Biodevices-Without-Borders",
-                    },
-                  ],
-                },
-              ]}
-              socials={<SocialLinks />}
-              title="George Madeley"
-              usefulLinks={contactInfo.map((info) => (
-                <Grid alignItems="center" container gap={1} key={info.id}>
-                  <Grid size="auto">
-                    <CopyButton
-                      color="inherit"
-                      label={info.id}
-                      size="small"
-                      text={info.text}
-                    />
+            <MotionProvider>
+              <Nav />
+              <main>{children}</main>
+              <Footer
+                sections={[
+                  {
+                    title: "Jobs",
+                    gridProps: { size: { xs: 12, sm: 6 } },
+                    items: [
+                      {
+                        title: "Atlantic Technology Ltd",
+                        link: "https://www.atlantictechnology.co.uk/",
+                      },
+                      {
+                        title: "Biodevices Without Borders",
+                        link: "https://bathbiodevices.com/",
+                      },
+                      {
+                        title: "British Telecommunications",
+                        link: "https://www.bt.com/",
+                      },
+                    ],
+                  },
+                  {
+                    title: "Projects",
+                    gridProps: { size: { xs: 12, sm: 6 } },
+                    items: [
+                      {
+                        title: "EE40140-Magnetic-Induction-Tomography",
+                        link: "/projects/EE40140-Magnetic-Induction-Tomography?owner=George-Madeley",
+                      },
+                      {
+                        title: "GameDevTV-Unity3D-RealmRush",
+                        link: "/projects/GameDevTV-Unity3D-RealmRush?owner=George-Madeley",
+                      },
+                      {
+                        title: "Biodevices App",
+                        link: "/projects/App?owner=Bath-Biodevices-Without-Borders",
+                      },
+                    ],
+                  },
+                ]}
+                socials={<SocialLinks />}
+                title="George Madeley"
+                usefulLinks={contactInfo.map((info) => (
+                  <Grid alignItems="center" container gap={1} key={info.id}>
+                    <Grid size="auto">
+                      <CopyButton
+                        color="inherit"
+                        label={info.id}
+                        size="small"
+                        text={info.text}
+                      />
+                    </Grid>
+                    <Grid size="grow">
+                      <Typography
+                        color="textSecondary"
+                        noWrap
+                        textOverflow="ellipsis"
+                      >
+                        {info.text}
+                      </Typography>
+                    </Grid>
                   </Grid>
-                  <Grid size="grow">
-                    <Typography
-                      color="textSecondary"
-                      noWrap
-                      textOverflow="ellipsis"
-                    >
-                      {info.text}
-                    </Typography>
-                  </Grid>
-                </Grid>
-              ))}
-            />
+                ))}
+              />
+            </MotionProvider>
           </ThemeProvider>
         </AppRouterCacheProvider>
         <Analytics />
