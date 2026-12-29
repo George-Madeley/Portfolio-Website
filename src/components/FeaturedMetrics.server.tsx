@@ -10,42 +10,58 @@ type AsyncFeaturedMetricsProps = {
 
 export async function AsyncFeaturedMetrics(props: AsyncFeaturedMetricsProps) {
   const getTotalNumCommits = async (owner: string) => {
-    return await gitHubFetch("GET /search/commits", {
-      q: `author:${owner}`,
-      headers: {
-        "X-GitHub-Api-Version": "2022-11-28",
+    return await gitHubFetch(
+      "GET /search/commits",
+      {
+        q: `author:${owner}`,
+        headers: {
+          "X-GitHub-Api-Version": "2022-11-28",
+        },
       },
-    });
+      { revalidate: 3600 }
+    );
   };
 
   const getTotalIssuesCreated = async (owner: string) => {
-    return await gitHubFetch("GET /search/issues", {
-      q: `type:issue author:${owner}`,
-      per_page: 1,
-      headers: {
-        "X-GitHub-Api-Version": "2022-11-28",
+    return await gitHubFetch(
+      "GET /search/issues",
+      {
+        q: `type:issue author:${owner}`,
+        per_page: 1,
+        headers: {
+          "X-GitHub-Api-Version": "2022-11-28",
+        },
       },
-    });
+      { revalidate: 3600 }
+    );
   };
 
   const getTotalPRsCreated = async (owner: string) => {
-    return gitHubFetch("GET /search/issues", {
-      q: `type:pr author:${owner}`,
-      per_page: 1,
-      headers: {
-        "X-GitHub-Api-Version": "2022-11-28",
+    return gitHubFetch(
+      "GET /search/issues",
+      {
+        q: `type:pr author:${owner}`,
+        per_page: 1,
+        headers: {
+          "X-GitHub-Api-Version": "2022-11-28",
+        },
       },
-    });
+      { revalidate: 3600 }
+    );
   };
 
   const getTotalNumRepos = async (owner: string) => {
-    return gitHubFetch("GET /search/repositories", {
-      q: `user:${owner}`,
-      per_page: 1,
-      headers: {
-        "X-GitHub-Api-Version": "2022-11-28",
+    return gitHubFetch(
+      "GET /search/repositories",
+      {
+        q: `user:${owner}`,
+        per_page: 1,
+        headers: {
+          "X-GitHub-Api-Version": "2022-11-28",
+        },
       },
-    });
+      { revalidate: 3600 }
+    );
   };
 
   const metrics = await Promise.all([
