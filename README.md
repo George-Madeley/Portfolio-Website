@@ -1,19 +1,34 @@
 # My Portfolio
 
-This repository contains the source code for my personal portfolio website. The website showcases my projects, skills, and experience as a software developer.
+Source for my personal portfolio website, built with Next.js (App Router), React, MUI and TypeScript. It showcases my experience, education and projects.
 
-## Website
+## Getting started
 
-The portfolio website is designed to provide an overview of my work and capabilities. It includes sections such as:
+Requires Node 24 and Yarn 4 (vendored in `.yarn/releases`).
 
-- About Me: A brief introduction about myself and my background.
-- Projects: Highlights of some of the projects I have worked on, including descriptions, technologies used, and links to the live demos or repositories.
-- Skills: A list of programming languages, frameworks, and tools that I am proficient in.
-- Experience: Details about my professional experience, including previous roles and responsibilities.
-- Contact: Information on how to get in touch with me.
+```bash
+yarn install
+yarn dev
+```
+
+GitHub-backed content (projects, metrics, version) needs a token. Put it in `.env.local`, which is gitignored:
+
+```
+GH_API_TOKEN=<a GitHub personal access token>
+```
+
+## Scripts
+
+- `yarn dev`: dev server
+- `yarn build`: production build (also the type check)
+- `yarn lint`: ESLint, Prettier check and knip
+- `yarn lint:fix`: autofix ESLint and Prettier issues
 
 ## Content
 
-The content of the website is regularly updated to reflect my latest projects and skills. It is intended to provide visitors with a comprehensive understanding of my abilities as a software developer.
+- The `/about` timeline lives in `src/contents/about.ts`. Each entry points to a markdown file in `src/markdown/`.
+- Homepage copy is in `src/app/page.tsx`; site metadata and footer links are in `src/app/layout.tsx`.
 
-Feel free to explore the website and reach out to me if you have any questions or opportunities for collaboration.
+## Releases
+
+Commits follow Conventional Commits (enforced by commitlint). Pushes to `release` run semantic-release, which tags a new version; `develop` publishes prereleases. The version shown on the homepage is the latest GitHub release and refreshes hourly.
