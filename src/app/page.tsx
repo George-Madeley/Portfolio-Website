@@ -61,7 +61,7 @@ export default function HomePage() {
             About me
           </Button>,
         ]}
-        caption="Senior Software Engineering at Atlantic Technology."
+        caption="Senior Software Engineer at Atlantic Technology."
         name={
           <>
             George <br /> Madeley

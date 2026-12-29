@@ -9,7 +9,7 @@ const aboutContent: Content[] = [
     type: "work",
     position: "Senior Software Engineer",
     company: {
-      name: "Atlantic Technology Ltd.",
+      name: "Atlantic Technology Ltd",
       href: "https://www.atlantictechnology.co.uk/",
     },
     repos: [],
@@ -87,7 +87,10 @@ const aboutContent: Content[] = [
     timePeriod: "2021 - 2022",
     type: "work",
     position: "Front-end Web Developer",
-    company: { name: "BT", href: "https://www.bt.com/" },
+    company: {
+      name: "British Telecommunications",
+      href: "https://www.bt.com/",
+    },
     repos: [],
     languages: [
       "JavaScript",
