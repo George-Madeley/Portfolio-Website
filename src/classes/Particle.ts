@@ -40,6 +40,10 @@ export class Particle {
     const dy = mouseY - this.y;
     this.distance = Math.sqrt(dx * dx + dy * dy);
 
+    // Mouse is exactly on the particle: the direction is undefined (0 / 0), so
+    // skip rather than poison x and y with NaN
+    if (this.distance === 0) return;
+
     const forceDirectionX = dx / this.distance;
     const forceDirectionY = dy / this.distance;
 
