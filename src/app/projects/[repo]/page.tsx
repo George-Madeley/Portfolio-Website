@@ -8,6 +8,7 @@ import Grid from "@mui/material/Grid";
 import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import gitHubFetch from "~/api/github";
@@ -23,6 +24,9 @@ export default async function Page(props: PageProps<"/projects/[repo]">) {
       ? searchParams.owner.at(0)
       : searchParams.owner) ?? "";
 
+  // Without an owner there is nothing to look up
+  if (!owner) notFound();
+
   const response = await gitHubFetch("GET /repos/{owner}/{repo}", {
     owner,
     repo: params.repo,
@@ -32,7 +36,13 @@ export default async function Page(props: PageProps<"/projects/[repo]">) {
   });
 
   if (!response.success) {
-    throw response.error;
+    if (response.error.status === 404) notFound();
+    throw new Error(response.error.message ?? "Failed to load repository");
+  }
+
+  // The token can read private repos, so never render anything but public ones
+  if (response.data.private || response.data.visibility !== "public") {
+    notFound();
   }
 
   return (
