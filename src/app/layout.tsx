@@ -37,13 +37,14 @@ export const metadata: Metadata = {
     url: "https://george-madeley-portfolio.co.uk/",
     images: [
       {
-        url: "%PUBLIC_URL%/thumbnail.png",
+        url: "/thumbnail.png",
+        alt: "Portfolio of George Madeley",
       },
     ],
     siteName: "The Portfolio of George Madeley",
     title: "The Portfolio of George Madeley",
     description:
-      "Full Stack Developer | Machine Learning Engineer | Game Developer. Masters of Computer Systems Engineering student at the University of Bath.",
+      "Senior Software Engineer | Full Stack Developer | Machine Learning Engineer | Game Developer. MEng Computer Systems Engineering graduate of the University of Bath.",
   },
   creator: "George Madeley",
   keywords: [
@@ -57,12 +58,11 @@ export const metadata: Metadata = {
     "development",
     "web",
     "design",
-    "development",
     "designer",
   ],
   manifest: "/manifest.json",
   description:
-    "Full Stack Developer | Machine Learning Engineer | Game Developer. Masters of Computer Systems Engineering student at the University of Bath.",
+    "Senior Software Engineer | Full Stack Developer | Machine Learning Engineer | Game Developer. MEng Computer Systems Engineering graduate of the University of Bath.",
   metadataBase: new URL("https://george-madeley-portfolio.co.uk"),
 };
 
