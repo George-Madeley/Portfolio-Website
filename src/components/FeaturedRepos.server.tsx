@@ -18,13 +18,17 @@ export default async function AsyncFeaturedRepos({
 }: AsyncFeaturedReposProps) {
   const repositories = await Promise.all(
     repos.map(async (repo: Repo): Promise<Result<FeaturedRepo>> => {
-      const repoDetails = await gitHubFetch("GET /repos/{owner}/{repo}", {
-        owner: repo.owner,
-        repo: repo.name,
-        headers: {
-          "X-GitHub-Api-Version": "2022-11-28",
+      const repoDetails = await gitHubFetch(
+        "GET /repos/{owner}/{repo}",
+        {
+          owner: repo.owner,
+          repo: repo.name,
+          headers: {
+            "X-GitHub-Api-Version": "2022-11-28",
+          },
         },
-      });
+        { revalidate: 3600 }
+      );
 
       const languages = await gitHubFetch(
         "GET /repos/{owner}/{repo}/languages",
@@ -34,7 +38,8 @@ export default async function AsyncFeaturedRepos({
           headers: {
             "X-GitHub-Api-Version": "2022-11-28",
           },
-        }
+        },
+        { revalidate: 3600 }
       );
 
       if (!repoDetails.success || !languages.success) {
