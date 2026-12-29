@@ -1,8 +1,4 @@
-"use server";
-
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
-import LockIcon from "@mui/icons-material/Lock";
-import NoEncryptionIcon from "@mui/icons-material/NoEncryption";
 import Button from "@mui/material/Button";
 import Chip from "@mui/material/Chip";
 import IconButton from "@mui/material/IconButton";
@@ -13,7 +9,6 @@ import TableCell from "@mui/material/TableCell";
 import TableContainer from "@mui/material/TableContainer";
 import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
-import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
 import { components } from "@octokit/openapi-types";
 
@@ -32,7 +27,7 @@ export default async function Projects(props: ProjectsProps) {
       "X-GitHub-Api-Version": "2022-11-28",
     },
     affiliation: "owner,organization_member",
-    visibility: "all",
+    visibility: "public",
     per_page: 15,
     page: props.page,
     sort: "updated",
@@ -84,14 +79,6 @@ export default async function Projects(props: ProjectsProps) {
               >
                 Language
               </TableCell>
-              <TableCell
-                align="right"
-                sx={{
-                  display: { xs: "none", sm: "none", md: "table-cell" },
-                }}
-              >
-                Visibility
-              </TableCell>
               <TableCell align="right">Link</TableCell>
             </TableRow>
           </TableHead>
@@ -122,22 +109,6 @@ export default async function Projects(props: ProjectsProps) {
                     <Chip color="primary" label={repo.language} />
                   )}
                 </TableCell>
-                <TableCell
-                  align="right"
-                  sx={{
-                    display: { xs: "none", sm: "none", md: "table-cell" },
-                  }}
-                >
-                  <Tooltip
-                    title={repo.visibility === "public" ? "Public" : "Private"}
-                  >
-                    {repo.visibility === "public" ? (
-                      <NoEncryptionIcon />
-                    ) : (
-                      <LockIcon />
-                    )}
-                  </Tooltip>
-                </TableCell>
                 <TableCell align="right">
                   <Button
                     endIcon={<ArrowForwardIcon />}
@@ -147,6 +118,7 @@ export default async function Projects(props: ProjectsProps) {
                     Learn more
                   </Button>
                   <IconButton
+                    aria-label={`Learn more about ${repo.name}`}
                     href={`/projects/${repo.name}?owner=${repo.owner.login}`}
                     sx={{ display: { xs: "inline-flex", sm: "none" } }}
                   >

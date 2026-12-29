@@ -1,5 +1,3 @@
-"use server";
-
 import Box from "@mui/material/Box";
 import { stackClasses } from "@mui/material/Stack";
 import { components } from "@octokit/openapi-types";
