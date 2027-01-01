@@ -31,4 +31,15 @@ GH_API_TOKEN=<a GitHub personal access token>
 
 ## Releases
 
-Commits follow Conventional Commits (enforced by commitlint). Pushes to `release` run semantic-release, which tags a new version; `develop` publishes prereleases. The version shown on the homepage is the latest GitHub release and refreshes hourly.
+Commits follow Conventional Commits (enforced by commitlint). Pushes to `release` run semantic-release, configured in `release.config.ts`. It updates `CHANGELOG.md` and the version in `package.json`, pushes them to `release`, then tags the version and creates a GitHub release. It uses the built-in `GITHUB_TOKEN`, so no release token is needed. `develop` is configured for prereleases.
+
+- `feat` triggers a minor release; other types trigger a patch.
+- For a major release, add a `BREAKING CHANGE` footer to a commit of any type:
+
+  ```
+  refactor: rename the projects route
+
+  BREAKING CHANGE: links to /projects must be updated
+  ```
+
+The version shown on the homepage is the latest GitHub release and refreshes hourly.

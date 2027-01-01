@@ -1,7 +1,6 @@
-/**
- * @type {import('semantic-release').GlobalConfig}
- */
-module.exports = {
+import type { Options } from "semantic-release";
+
+const config: Options = {
   branches: ["release", { name: "develop", prerelease: true }],
   plugins: [
     [
@@ -9,16 +8,16 @@ module.exports = {
       {
         preset: "conventionalCommits",
         releaseRules: [
-          { type: "revert", scope: "", release: "patch" },
-          { type: "docs", scope: "", release: "patch" },
-          { type: "style", scope: "", release: "patch" },
-          { type: "chore", scope: "", release: "patch" },
-          { type: "refactor", scope: "", release: "patch" },
-          { type: "test", scope: "", release: "patch" },
-          { type: "build", scope: "", release: "patch" },
-          { type: "ci", scope: "", release: "patch" },
-          { type: "improvement", scope: "*", release: "patch" },
-          { type: "break", scope: "*", release: "major" },
+          // Must be listed, or the patch rules below override breaking changes
+          { breaking: true, release: "major" },
+          { type: "revert", release: "patch" },
+          { type: "docs", release: "patch" },
+          { type: "style", release: "patch" },
+          { type: "chore", release: "patch" },
+          { type: "refactor", release: "patch" },
+          { type: "test", release: "patch" },
+          { type: "build", release: "patch" },
+          { type: "ci", release: "patch" },
         ],
         defaultReleaseType: "patch",
       },
@@ -40,7 +39,6 @@ module.exports = {
             { type: "test", section: "Tests 🚨", hidden: false },
             { type: "build", section: "Build 🛠", hidden: false },
             { type: "ci", section: "CI/CD ⚙️", hidden: false },
-            { type: "improvement", section: "Improvements ⚡️", hidden: false },
           ],
         },
       },
@@ -51,15 +49,25 @@ module.exports = {
         npmPublish: false,
       },
     ],
-    "@semantic-release/github",
     "@semantic-release/changelog",
+    [
+      // Formats the generated changelog so it passes `yarn lint`
+      "@semantic-release/exec",
+      {
+        prepareCmd: "yarn lint:fix",
+      },
+    ],
     [
       "@semantic-release/git",
       {
         assets: ["CHANGELOG.md", "package.json"],
         message:
-          "chore(release): ${nextRelease.version} [skip ci]\n\n${nextRelease.notes}",
+          "chore(release): ${nextRelease.version}\n\n${nextRelease.notes}",
       },
     ],
+    // The homepage reads its version from the latest GitHub release
+    "@semantic-release/github",
   ],
 };
+
+export default config;
