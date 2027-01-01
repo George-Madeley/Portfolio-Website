@@ -14,16 +14,16 @@ export default function RadialBackground(
       style={{
         minHeight: "100vh",
         width: "100%",
-        backgroundColor: "var(--mui-palette-background-default)",
         position: "relative",
-        top: "-70px",
       }}
     >
       <div
         style={{
+          // Starts above the page, so the colour carries on behind the nav bar
           position: "absolute",
+          top: -100,
           width: "100%",
-          height: "100vh",
+          height: "calc(100vh + 100px)",
           backgroundImage: `
         radial-gradient(125% 125% at 50% 90%, var(--mui-palette-background-default) 40%, ${props.color} 100%)
       `,

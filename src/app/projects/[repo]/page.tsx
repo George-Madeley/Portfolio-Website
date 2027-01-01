@@ -48,7 +48,7 @@ export default async function Page(props: PageProps<"/projects/[repo]">) {
   return (
     <RadialBackground color="var(--mui-palette-primary-main)">
       <Stack>
-        <Container sx={{ minHeight: "50vh", mb: 5, pt: 25 }}>
+        <Container sx={{ minHeight: "50vh", mb: 5, pt: 16 }}>
           <Stack justifyContent="end" sx={{ width: "100%", height: "100%" }}>
             <Grid container gap={3}>
               <Grid direction="column" size={12}>
