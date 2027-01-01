@@ -55,6 +55,7 @@ const aboutContent: Content[] = [
       href: "https://bathbiodevices.com/",
     },
     repos: [
+      { name: "Water-quality Tester", href: "/projects/archive/water-tester" },
       {
         name: "Mobile App Code",
         href: "https://github.com/Bath-Biodevices-Without-Borders/App",
@@ -114,6 +115,7 @@ const aboutContent: Content[] = [
     position: "Game Developer",
     company: { name: "Independent", href: "/projects" },
     repos: [
+      { name: "University RPG", href: "/projects/archive/university-rpg" },
       {
         name: "Zombie Runner",
         href: "https://github.com/George-Madeley/GameDevTV-Unity3D-ZombieRunner",
@@ -147,6 +149,11 @@ const aboutContent: Content[] = [
     position: "MEng Computer Systems Engineer",
     company: { name: "University of Bath", href: "https://www.bath.ac.uk/" },
     repos: [
+      {
+        name: "Magnetic Induction Tomography",
+        href: "/projects/archive/magnetic-induction-tomography",
+      },
+      { name: "Micromouse Electronics", href: "/projects/archive/micromouse" },
       {
         name: "AI Sudoku Solver",
         href: "https://github.com/George-Madeley/CM20252-AI-Sodoku-Solver",
@@ -194,7 +201,10 @@ const aboutContent: Content[] = [
       name: "University Technical College Norfolk",
       href: "https://www.utcn.org.uk/",
     },
-    repos: [],
+    repos: [
+      { name: "Custom PC Case", href: "/projects/archive/pc-case" },
+      { name: "Shogi", href: "/projects/archive/shogi" },
+    ],
     languages: [],
     markdown: "university-technical-college-norfolk.md",
   },
@@ -227,6 +237,7 @@ const aboutContent: Content[] = [
     position: "Team Manager",
     company: { name: "F1 in Schools", href: "https://www.f1inschools.co.uk/" },
     repos: [
+      { name: "F1 in Schools Car", href: "/projects/archive/f1-in-schools" },
       {
         name: "Sprowston Community Academy",
         href: "https://sprowstoncommunityacademy.co.uk/",
@@ -247,6 +258,10 @@ const aboutContent: Content[] = [
       href: "https://www.nuffieldfoundation.org/",
     },
     repos: [
+      {
+        name: "Nuffield Research Placement",
+        href: "/projects/archive/nuffield-research",
+      },
       {
         name: "UEA",
         href: "https://www.uea.ac.uk/",
