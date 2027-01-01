@@ -79,7 +79,7 @@ export default async function Page(props: PageProps<"/projects/[repo]">) {
               </Grid>
               <Grid size="auto">
                 <Button
-                  href={response.data.url}
+                  href={response.data.html_url}
                   startIcon={<GitHubIcon />}
                   variant="contained"
                 >
