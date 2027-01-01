@@ -1,0 +1,70 @@
+This was my Year 10 engineering project: a small electric buggy that had to drive around a track on its own and stop at the end. I started in October 2015 and had until February 2016 to make the circuit board, the program, the drive and the body.
+
+<Figure
+  src="picaxe-buggy/finished"
+  caption="The finished buggy. The switch and power light are on the roof. I have blanked out the picture on the windscreen, as it was not mine."
+/>
+
+## How it steers
+
+The buggy has no steering. Each back wheel has its own motor, so it turns by driving one wheel and not the other.
+
+Two **light-dependent resistors**, parts whose resistance changes with the light that falls on them, look at the track. They connect to a **PICAXE-08M2**, a small programmable chip, which switches the two motors and a light. That gives two inputs and three outputs, which was the specification.
+
+I programmed the chip with a flowchart in software called Logicator. It loops for as long as the power is on:
+
+| What the chip reads           | What it does                                                                   |
+| ----------------------------- | ------------------------------------------------------------------------------ |
+| Neither sensor is triggered   | Runs _straight_: both motors on, and the light on                              |
+| One sensor is triggered       | Runs _left_: one motor on for a fraction of a second, then checks again        |
+| The other sensor is triggered | Runs _right_: the other motor on for a fraction of a second, then checks again |
+
+The turns are short so that the buggy makes many small corrections instead of one large one.
+
+## Making the circuit board
+
+I built and tested the circuit on screen in Circuit Wizard before making anything. The same program turned it into a track layout, which I printed on clear film.
+
+The board starts as fibreglass covered in copper. Ultraviolet light shines through the film and marks the tracks on it, a developer solution reveals them, and then 10 to 15 minutes in ferric chloride eats away the copper you do not want. Too little time leaves tracks joined together, and too much eats the tracks as well. This was the part I found hardest, and the only part where I needed help.
+
+<Figure
+  src="picaxe-buggy/board"
+  caption="The underside of my board after drilling and soldering. The brown lines are the copper tracks."
+/>
+
+Then I drilled the holes and soldered the parts on, starting with the resistors and ending with the sensors, switch and light.
+
+## Turning a motor into a drive
+
+The small motors spin fast but with little force. A worm gear, which looks like a screw thread, turns a larger toothed wheel on the axle, so the wheel turns more slowly and with more force. I cut down and drilled the plastic motor housings, pushed in the motors and held them with cable ties.
+
+<Gallery>
+  <Figure
+    src="picaxe-buggy/gearbox"
+    caption="One drive unit. The white worm gear on the motor turns the toothed wheel on the axle."
+  />
+  <Figure
+    src="picaxe-buggy/chassis"
+    caption="From above. The circuit board is also the chassis, and everything is fixed to it."
+  />
+</Gallery>
+
+The wooden blocks hold the body on. The folded aluminium bracket carries the front wheel. I marked it out with a scribe, cut it with tin snips and bent it to shape.
+
+## The body
+
+The body is polystyrene sheet, **vacuum formed**: you heat the plastic until it is soft, push a wooden mould up into it and suck the air out so that it takes the shape. If the plastic is too hot it folds into webs at the corners. Mine came out with almost none.
+
+<Figure
+  src="picaxe-buggy/shell"
+  caption="A vacuum-formed body before the holes for the wheels, switch and light were cut. My finished one is green."
+  width={600}
+/>
+
+Polystyrene is light but brittle, and can crack when drilled, so I kept a block of wood behind it. To make plain green more interesting I drew lettering in 2D Design and cut it from vinyl.
+
+## Did it work?
+
+Yes, for a few days. It went around the track with no help and stopped at the end, and it cost less than £10 to make. Then the glue that held the light came loose and the wires to the switch broke.
+
+So the circuit and the program did their job. What let the buggy down was how the parts were fixed in place.

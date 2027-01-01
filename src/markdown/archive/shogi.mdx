@@ -1,0 +1,94 @@
+I was in the board game club at sixth form. We played plenty of games, but only western ones, and only on phones and computers. For my A-level Computer Science project I wanted to bring a Japanese board game to the screen. The two most popular are Go and Shogi, and I chose Shogi because it looked the harder of the two to program.
+
+Shogi is the Japanese relative of chess. It is played on a 9 × 9 board, and two rules set it apart. Most pieces can be promoted when they reach the far side of the board. A captured piece also changes sides: the player who took it can "drop" it back into play as their own.
+
+<Figure
+  src="shogi/opening-board"
+  caption="The final version of my game at the start of a match. The two panels on the right hold captured pieces."
+/>
+
+## Asking the club
+
+I began by studying two existing games: a chess game written in Visual Basic, and a Shogi game that ran in a web browser. From the chess game I noted the coloured squares that showed where a piece could go, and its save and load window. Both had weak points to avoid, such as fussy click areas and dull graphics.
+
+Then I surveyed ten people. All ten wanted a difficulty setting. Eight chose a wooden look, nine wanted to select pieces by clicking, and seven wanted the board to light up the legal moves. The most popular opponent was another player online, with eight votes.
+
+I turned the answers into a specification, and broke the program into parts with a structure diagram before writing any code.
+
+<Figure
+  src="shogi/structure"
+  caption="My structure diagram from the design stage. Single player, the options menu and the scoreboard were planned but not built."
+  width={600}
+/>
+
+## A board made of numbers
+
+I built the game in Visual Basic over 21 numbered versions. Version one was an empty green window. Version two added the idea that everything else rests on: a grid of whole numbers.
+
+Each type of piece has a number, from 1 for the king to 8 for a pawn. A positive number belongs to one player, a negative number to the other, and zero is an empty square. A second grid records which pieces are promoted, and two smaller grids hold the captured pieces. Because the rules only ever look at the numbers, the drawing code stays separate.
+
+I drew the pieces myself in MS Paint. Shogi pieces are the same colour on both sides, so the direction a piece points shows who owns it. Promoted pieces are red.
+
+<Figure
+  src="shogi/pieces"
+  caption="The piece artwork I drew for the game, with the promoted version below each piece. The king and gold do not promote."
+/>
+
+## The 10 MB move
+
+Version seven could move pieces, and then I noticed that memory use grew by about 10 MB with every move. That was roughly the size of all my images put together. The game was redrawing every piece each turn, on top of the old ones.
+
+My first fix followed the sprite and game classes in a book on Visual Basic game programming. It made the code more flexible, but the memory still climbed. My second fix was simpler. I kept a copy of the previous turn's grid, compared it with the new one, and redrew only the squares that had changed. Memory still grows slightly, so I had slowed the leak rather than cured it. This problem took a large share of the project.
+
+## Showing the legal moves
+
+At first, each piece had a routine that checked whether the square you clicked was allowed. In version 14 I added highlighting, which plots every legal square on its own grid. I then realised that one grid could do both jobs. In version 15 I rewrote the move system around it: work out the legal squares, draw them, and accept a click only if it lands on one.
+
+<Video
+  src="shogi/opening-moves"
+  caption="An opening in the final version. The bishops are exchanged, and a captured bishop is dropped back into the middle of the board."
+/>
+
+Drops use the same grid. A captured piece can go on any empty square, except that a player may not have two unpromoted pawns in one column:
+
+```vb
+For dy = 0 To 8
+    If (Digital_board(x, dy) = 8 And players_go = True And Promotion_board(x, dy) = 0) Or
+       (Digital_board(x, dy) = -8 And players_go = False And Promotion_board(x, dy) = 0) Then
+        pawn_possible = False
+    End If
+Next
+```
+
+Promotion gives a piece a new set of moves. In my game it takes a whole turn, and only works in the three rows where the opponent started.
+
+<Figure
+  src="shogi/promoted-bishop"
+  caption="A promoted bishop, in red, moves like a bishop or a king. The blue squares mark where it can go."
+/>
+
+## Teaching it to spot checkmate
+
+Checkmate was the hardest rule. My first attempt declared checkmate if the enemy could reach even one square beside the king, and it let every piece jump over others.
+
+The working version reuses the movement routines. It plots every square the enemy can reach, then counts how many of the squares around the king are covered. Testing showed two more faults. A king at the edge of the board has fewer than eight neighbours, so the count could never reach eight. Both kings also shared one grid, which mixed up their results. I lowered the target at the edges and gave each king its own grid.
+
+It is still a simplified test. It looks only at the squares around the king, and not at whether another piece could come to the rescue.
+
+## Saving, and finding bugs with it
+
+Version 17 added saving and version 18 added loading. A save is a plain text file of the grids. Loading failed at first because the program read one character at a time, so the minus sign in -5 was treated as a piece of data on its own.
+
+I then made the game save itself after every move. It proved to be a good debugging tool, because I could open the files and compare one turn with the next. That exposed two bugs in version 20: a mistyped `y` that should have been an `x`, which sent pieces to the wrong squares, and a stray line that wiped a piece's promotion.
+
+<Figure
+  src="shogi/save-window"
+  caption="The save window, listing my test saves. The last names run together, a small fault I recorded in testing but did not fix."
+  width={560}
+/>
+
+## How it turned out
+
+Two people can play on one computer, with captures, drops, promotion, move highlighting, checkmate detection, saving and loading. In my evaluation I marked myself strictly: I had met 50% of my specification. There is no computer opponent, no online play, no undo and no scoring. Difficulty levels and online play, which the club had asked for, needed skills I did not have yet.
+
+My tests were not complete either. Running the final version again for this page turned up a bug they missed: after a drop, the program swaps turns twice, so the same player moves again.

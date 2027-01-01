@@ -1,0 +1,69 @@
+Wordle gives you six guesses to find a five-letter word. After each guess, grey means the letter is not in the word, yellow means it is in the wrong place, and green means it is right. In February 2022 I set out to write a program that could play it without help.
+
+## Ruling words out
+
+The solver is a knowledge-based agent: it keeps a list of facts and uses logic to work out more. After every guess it updates four things: the letters that are in the word, the letters that are not, the positions each letter cannot take, and the positions that are solved. Any word that breaks a fact is crossed off.
+
+The simplest way to play is then to pick at random from the words that are left. That works, but it can be improved.
+
+## Choosing a good first word
+
+I had the solver count how often each letter appears in each of the five positions across its whole word list. A word scores the sum of its letters' counts, and a repeated letter scores nothing.
+
+With its final list of 9,383 words, the best opening word is **cares**, with a score of 7,917. It beats _bares_ by 59 points. After each guess the counts are worked out again.
+
+## The -ight problem
+
+This method has a weakness. Suppose you know that the word ends in _-ight_. It could be _fight_, _light_, _might_, _night_, _right_, _sight_, _tight_ or _eight_. Trying them one at a time can use up every guess, because each wrong answer rules out only itself.
+
+It is better to play a word that cannot be right but tests several of those first letters at once. I could not hard-code that trick, so I added a second score for how much a word would teach the solver:
+
+| What the solver knows about a letter      | Points |
+| ----------------------------------------- | ------ |
+| Nothing yet                               | 2      |
+| It is in the word, but not where          | 1      |
+| Its position is known, or it is ruled out | 0      |
+
+From the second guess on, the solver plays the word with the most points and uses letter counts to break ties. If no word would teach it anything new, or only one word is left, it goes for the answer.
+
+It also draws conclusions. If a letter appears in none of the remaining words, it is ruled out without being tried. If a letter appears in all of them, it must be in the answer.
+
+<Figure
+  src="wordle-solver/puzzle-369"
+  caption="The solver's game on 23 June 2022. Each bar shows how many of its 9,383 words still fit after that guess, on a logarithmic scale. 'Bumph' and 'grant' could not be the answer, but they narrowed the list."
+/>
+
+## Letting it play the real game
+
+Up to this point I had tested the solver against my own version of Wordle in the command line. To play the real one, it had to see and type.
+
+It never needs to read letters, because it knows what it typed. It takes a screenshot, cuts the board into 30 tiles, averages the colour in a small patch of each tile and matches it to grey, yellow, green or black. Black means the website rejected the word, so the solver deletes it from its list and tries another. On 8 March 2022 it solved a real puzzle on its own for the first time. My version history for that release begins "IT WORKS!!!".
+
+The position of every tile was fixed in the code, so it only worked on my screen. I moved those numbers to a settings file, which also let it play Wordle Unlimited, a version with no daily limit.
+
+<Figure
+  src="wordle-solver/result"
+  caption="The results screen after the solver finished the puzzle on 23 June 2022, in five guesses."
+  width={460}
+/>
+
+## How good is it?
+
+My first full test used a list of 530 words. The solver failed on 8 of them, a success rate of 98.5%, and took 4.04 guesses on average. When I expanded the list to more than 9,000 words, a full test would have taken about 21 hours, so I let it play the daily puzzle instead and recorded the results.
+
+Between March and June 2022 it logged 54 different daily puzzles and solved 53. The one it lost was the first in the log.
+
+For this page, the same code was finally run against every word on its list, on a modern machine and without a browser. It solved 97.1% of them, in 4.4 guesses on average.
+
+<Figure
+  src="wordle-solver/guesses"
+  caption="Left: the first logged result for each of 54 daily puzzles in 2022. Right: an offline run against all 9,383 words on the solver's own list, with its original code."
+/>
+
+The full run also exposed a bug. Of the 272 words it lost, 218 contain a repeated letter, and in 52 of the lost games the solver typed the same word twice. For _tight_, it guessed _hight_. The reply shows that there is only one H, but the solver has nowhere to store that fact. _Hight_ still looked possible, so it played it again.
+
+## What the project shows
+
+- **Gathering information can beat guessing the answer.** That is the idea behind the knowledge score.
+- **The facts you can store limit what you can learn.** The solver knows whether a letter is in the word, but it has no way to say "exactly one".
+- **Test on everything you can.** The 530-word test gave eight failures. The full list gave enough to show a pattern.

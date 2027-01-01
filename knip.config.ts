@@ -1,7 +1,7 @@
 import type { KnipConfig } from "knip";
 
 const config: KnipConfig = {
-  entry: ["src/app/**/*.tsx"],
+  entry: ["src/app/**/*.{ts,tsx}", "src/markdown/**/*.mdx"],
   project: ["src/**/*"],
   ignoreDependencies: [
     "@semantic-release/commit-analyzer",

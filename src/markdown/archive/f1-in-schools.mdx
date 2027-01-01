@@ -1,0 +1,178 @@
+In April 2016 I was given a GCSE Engineering brief: design and make a model racing car that covers a 20 m track as fast as possible. It had to be powered by a canister holding 8 grams of compressed carbon dioxide, and it had to follow the rules of a real competition, F1 in Schools.
+
+A year later, the coursework had become a regional trophy, a merged team and a trip to the national finals at Silverstone. I had wanted that since Year 7, when I watched another team from my school go to the world finals.
+
+## It started as coursework
+
+I sketched four cars first. Each tries a different way of moving air around the wheels, and around the large tube at the back that holds the gas canister.
+
+<Gallery>
+  <Figure src="f1-in-schools/sketch-1" caption="First idea" />
+  <Figure src="f1-in-schools/sketch-2" caption="Second idea" />
+  <Figure src="f1-in-schools/sketch-3" caption="Third idea" />
+  <Figure src="f1-in-schools/sketch-4" caption="Fourth idea" />
+</Gallery>
+
+I turned the best ideas into a scale drawing, then modelled the car in **SolidWorks**.
+
+<Figure
+  src="f1-in-schools/drawing"
+  caption="My scale drawing, seen from above, the side and the front"
+/>
+
+Before committing to a design, I made one by hand to see whether it would work as a physical object. I printed the CAD drawings at full size, stuck them to foam blocks and cut around them with a coping saw and rasp. The wheels are 2 mm discs, laser cut and stacked on a pin.
+
+Joining the foam with double-sided tape was a mistake. The saw met the tape right where the gas chamber was, and it tore the surface.
+
+<Figure
+  src="f1-in-schools/foam"
+  caption="The foam prototype, with laser-cut wheels and wings"
+/>
+
+Two of the coursework cars are below. By Mark 3, the car had a rear wing, a larger nose cone to push air over the front wheels, and a body shaped to cover the canister smoothly.
+
+<Model
+  caption="My coursework cars. Use the slider to take them apart."
+  models={[
+    {
+      label: "Mark 3",
+      src: "f1-in-schools/mk3",
+      alt: "3D model of the Mark 3 coursework car",
+    },
+    {
+      label: "Mark 2",
+      src: "f1-in-schools/mk2",
+      alt: "3D model of the Mark 2 coursework car",
+    },
+  ]}
+/>
+
+## Team Hermes
+
+Four of us entered the competition as **Team Hermes**. I was the team manager and designed the car. A few weeks in, one member left because of their workload, so three of us shared the remaining jobs.
+
+I kept redesigning. To see what the air was doing, I ran each version through SolidWorks' flow simulation, where red marks high pressure and blue marks low. The front wing was the problem: it let too much air through to the wheels, which creates drag.
+
+<Gallery>
+  <Figure
+    src="f1-in-schools/flow"
+    caption="Simulated air flowing over the Mark 4 car"
+  />
+  <Figure
+    src="f1-in-schools/pressure"
+    caption="Air pressure on the surface. Red shows where the air hits hardest."
+  />
+</Gallery>
+
+<Model
+  caption="The Team Hermes Mark 4, with its axles and wheel caps."
+  models={[
+    {
+      label: "Team Hermes",
+      src: "f1-in-schools/hermes",
+      alt: "3D model of the Team Hermes car",
+    },
+  ]}
+/>
+
+The body was milled from a block on our school's CNC machine, a computer-controlled cutter. The nose cone and rear wing were 3D printed in carbon fibre PLA. I chose 3D printed wheels over turned ones because they were lighter. The finished car still weighed over 59 grams, against a minimum of 55, so I left off the lacquer.
+
+<Figure src="f1-in-schools/regional-side" caption="The finished car" />
+
+We came **first in the East Anglia regional final**, and won Best Research and Development and Best Car.
+
+We did not have the fastest car, though. That award went to another team from our own school, who finished fourth and missed the nationals. My wheel bearings did not spin freely, and I knew it. We had also rushed the last few days, so next time we would work to a timetable.
+
+## Alpha Racing
+
+Two members of that rival team then joined us. With the fastest car's designers on our side, we started again as **Alpha Racing**: five people, a new name, a new logo and a new car. I stayed on as team manager.
+
+We settled choices by competing with each other. A teammate and I each designed a car from the same research, compared them, and borrowed from both. Then we picked theirs. It was the better car, and the one we raced is their design, not mine.
+
+<Figure
+  src="f1-in-schools/body-drawing"
+  caption="Drawing of the new body, designed by a teammate"
+/>
+
+Its smooth underside was inspired by the hull of a speedboat. Instead of a canister sitting on top of a car, the whole body became one clean shape.
+
+<Figure
+  src="f1-in-schools/exploded"
+  caption="The Alpha Racing car taken apart"
+/>
+
+### Chasing grams
+
+The first version weighed just over 58 grams. Redesigned wings and a lot of careful sanding brought it down to **55.4 grams**, close to the 55 gram minimum.
+
+<Gallery>
+  <Figure src="f1-in-schools/scales" caption="55.4 grams, in full paintwork" />
+  <Figure
+    src="f1-in-schools/national-body"
+    caption="The painted body, with its decals under a coat of lacquer"
+  />
+</Gallery>
+
+### Testing with what we had
+
+- **Wind tunnel.** Nobody would lend us one, so we built one from an old fan, cardboard, acrylic and drinking straws. It measured 0.2 grams of drag on the car.
+- **Wheels.** We spun each wheel against a drill for ten seconds and timed how long it kept going. The best four went on the first car.
+- **Track.** The room was too short for a full track, so we left out two panels and adjusted the tension of the guide line to suit.
+
+We also made something to sit behind the car: a curved cup that bounces escaping gas back towards it, so less of the launch is wasted. We tried two sizes, with five runs of each.
+
+| Setup         | Average time |
+| ------------- | ------------ |
+| No cup        | 1.33 s       |
+| Half-size cup | 1.21 s       |
+| Full-size cup | 1.06 s       |
+
+<Figure
+  src="f1-in-schools/launcher"
+  caption="The two launch cups. The curve inside is a parabola, which reflects the gas forwards."
+  width={700}
+/>
+
+Then we raced the old car against the new one.
+
+<Figure
+  src="f1-in-schools/race"
+  caption="Alpha Racing's car, left, next to the Team Hermes car at the start of a test run"
+/>
+
+<Figure
+  src="f1-in-schools/pit"
+  caption="Our portfolios, car and regional awards, laid out on a table"
+/>
+
+## Silverstone
+
+The national finals were at Silverstone on 29 and 30 March 2017. Each team brought its cars, a ten-page engineering portfolio, a ten-page enterprise portfolio and a display stand.
+
+We finished **8th in the country** and won **Best Team Design**.
+
+We also used the project to raise awareness of Teenage Cancer Trust, in memory of a pupil at our school who had wanted to compete but became ill with leukaemia.
+
+## One more car
+
+I was not quite finished. In April 2017, after the finals, I designed a new car in **Fusion 360** to give next year's team a head start. It takes the smooth, single-shape body further: the nose curves down into the front wing in one piece, and a separate undertray runs beneath the body.
+
+<Figure
+  src="f1-in-schools/next-year"
+  caption="Render of the car I designed for the next team"
+/>
+
+<Model
+  caption="The Fusion 360 car, in 16 parts."
+  models={[
+    {
+      label: "Fusion 360",
+      src: "f1-in-schools/fusion",
+      alt: "3D model of the car designed in Fusion 360",
+    },
+  ]}
+/>
+
+## What I took from it
+
+I learnt CAD, CNC milling and simulation here, and I used all of them again for my [PC case](/projects/archive/pc-case). Managing the team taught me more. I had to share out work that two people both wanted, keep everyone to a deadline, and accept that the best design in the room was not mine.
