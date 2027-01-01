@@ -8,9 +8,13 @@ import Tooltip from "@mui/material/Tooltip";
 
 export default function ThemeSwitcher() {
   const { colorScheme, setMode } = useColorScheme();
+  const label =
+    colorScheme === "dark" ? "Switch to light mode" : "Switch to dark mode";
+
   return (
-    <Tooltip title={colorScheme === "dark" ? "Dark Mode" : "Light Mode"}>
+    <Tooltip title={label}>
       <IconButton
+        aria-label={label}
         onClick={() => setMode(colorScheme === "dark" ? "light" : "dark")}
       >
         {colorScheme === "dark" ? <LightModeIcon /> : <DarkModeIcon />}
