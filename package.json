@@ -48,6 +48,7 @@
     "@octokit/openapi-types": "^27.0.0",
     "@semantic-release/changelog": "^6.0.3",
     "@semantic-release/commit-analyzer": "^13.0.1",
+    "@semantic-release/exec": "^7.1.0",
     "@semantic-release/git": "^10.0.1",
     "@semantic-release/github": "^12.0.6",
     "@semantic-release/npm": "^13.1.4",
@@ -83,11 +84,6 @@
   "name": "portfolio-website",
   "packageManager": "yarn@4.12.0",
   "private": true,
-  "release": {
-    "branches": [
-      "release"
-    ]
-  },
   "scripts": {
     "build": "next build",
     "dev": "next dev --turbopack",
