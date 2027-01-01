@@ -3,6 +3,7 @@
 import { MeshGradient, MeshGradientProps } from "@mesh-gradient/react";
 import Box from "@mui/material/Box";
 import { useColorScheme } from "@mui/material/styles";
+import useMediaQuery from "@mui/material/useMediaQuery";
 import { PropsWithChildren } from "react";
 
 import {
@@ -16,10 +17,12 @@ import {
   lightLevel4,
 } from "~/style/theme";
 
-export default function MeshBackground(
-  props: PropsWithChildren<MeshGradientProps>
-) {
+export default function MeshBackground({
+  children,
+  ...props
+}: PropsWithChildren<MeshGradientProps>) {
   const { colorScheme } = useColorScheme();
+  const isMotionReduced = useMediaQuery("(prefers-reduced-motion: reduce)");
 
   return (
     <Box
@@ -47,6 +50,7 @@ export default function MeshBackground(
     >
       <MeshGradient
         {...props}
+        isPaused={isMotionReduced}
         key={colorScheme}
         options={{
           cssVariablesFallback: true,
@@ -62,7 +66,7 @@ export default function MeshBackground(
           ...props.style,
         }}
       />
-      {props.children}
+      {children}
     </Box>
   );
 }
