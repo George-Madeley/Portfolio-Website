@@ -1,0 +1,61 @@
+For an Artificial Intelligence unit at university, I had to write an agent that could solve any valid Sudoku. The target was under 30 seconds for each puzzle. I was given 60 puzzles to test against, 15 at each of four levels: very easy, easy, medium and hard.
+
+<Figure
+  src="sudoku-solver/solved"
+  caption="A puzzle generated for this page, before and after running my solver. The solver filled in the green digits."
+/>
+
+## Search, but rule things out first
+
+Trying every combination of digits would take far too long. My agent combines two ideas:
+
+- **Depth-first search with backtracking.** Fill in a square, move on to the next, and if you hit a dead end, go back and try something else.
+- **Constraint satisfaction.** For every square, keep a list of the digits it could still hold, called its domain. When a digit is placed, remove it from the domains of the other squares in that row, column and 3 × 3 box.
+
+The second idea is what saves time. If any square's domain becomes empty, that guess cannot lead to a solution, so the agent drops it at once instead of finding out many moves later.
+
+<Figure
+  src="sudoku-solver/candidates"
+  caption="The same puzzle inside the solver. The small red digits are the values each empty square can still hold, at the start and after 20 squares have been filled."
+/>
+
+The agent takes the first empty square, makes a copy of the board for each digit in its domain, and keeps the copies that are still possible. The newest copy is always explored next.
+
+<Figure
+  src="sudoku-solver/search"
+  caption="Progress on that puzzle, recorded for this page. Each drop is the agent backing out of a dead end. It looked at 314 boards to fill 52 squares."
+/>
+
+## The neat version was the slow one
+
+I wrote the solver twice. One version used a `Cell` class: each square was an object that held its value, its domain, and whether it was one of the given digits. The code was tidy and easy to work with.
+
+The trouble was copying. The search makes a new copy of the board for every guess, and Python does not copy nested objects unless you ask it to. An ordinary copy shares the same inner lists, so a change to one board leaks into another. Making a full copy each time was slow. The `Cell` version was slightly quicker on the three easier levels, but slower on the hard puzzles, where the number of copies grows.
+
+So I went for something plainer. The final version stores every domain in one flat list of 729 numbers, nine for each of the 81 squares. There is nothing nested, so a simple copy is enough. The domain for any square is found with a little arithmetic:
+
+```python
+tempDomainLowerBound = (row*81) + (col*9)
+tempDomainUpperBound = (row*81) + (col*9) + 9
+```
+
+That sum only works if nothing in the list ever moves. I therefore replace a ruled-out digit with zero instead of deleting it. The cost is wasted space: by the time a puzzle is solved, about 89% of the list is zeros.
+
+## Results
+
+These are the average times I recorded on my own computer:
+
+| Difficulty | Average time per puzzle |
+| ---------- | ----------------------- |
+| Very easy  | 0.026 s                 |
+| Easy       | 0.019 s                 |
+| Medium     | 0.025 s                 |
+| Hard       | 22.370 s                |
+
+The first three levels were comfortably under a second. The hard ones were not: on average they took several hundred times longer, and two of the 15 went over the 30-second limit.
+
+## What I took from it
+
+Both lessons came from the hard puzzles. The first is that how you store data can matter as much as the algorithm. The two versions search in the same way, and the difference between them was the cost of a copy.
+
+The second is that there was room to improve, as I said in my report. I singled out the way I stored the domains. The order of the search is another candidate: the agent always fills the first empty square it finds, even when another square has only one digit left.

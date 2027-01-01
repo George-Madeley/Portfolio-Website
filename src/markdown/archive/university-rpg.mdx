@@ -1,0 +1,46 @@
+University RPG is a game of my own, made alongside GameDev.tv's Unity 2D course and inspired by the game _Bully_. The idea was to take university life and turn it into a role-playing game. I never finished it, but the plan and the part I built are both worth showing.
+
+## The plan
+
+You would create a student, choose their looks, skills and course, and then be let loose on campus.
+
+- **Lectures** would take one real second and raise some of your skills.
+- **Coursework** would move you to a virtual arena to fight waves of enemies. You would not know how many were left. At the deadline, your grade would be the percentage of waves you had cleared.
+- **Exams** would be boss fights against the clock, with the boss's health hidden. Your grade would be the share of its health you had removed.
+- **Enemies** would match your course: electrical ones for engineers, and paint-covered slimes for art students.
+- **Societies** would act as rival factions trying to take over the university, and **sports teams** would have bosses of their own. The swimming team might face a shark.
+
+You would also have to eat, sleep and see friends, and events would clash. Failing your course would get you expelled, unless your friends could help you to stay.
+
+## What I built
+
+The part that exists is a floor of student accommodation.
+
+<Figure
+  src="university-rpg/halls"
+  caption="Floor plan of the first level, drawn from the Unity scene file. It has eleven bedrooms, a shared bathroom and a kitchen along one corridor."
+/>
+
+There are two floors, joined by a staircase at each end. On this floor six of the thirteen doors open and seven are locked. Two items are waiting to be picked up, and some rooms have another student sitting at a desk.
+
+## Small problems in a flat world
+
+**Who stands in front?** In a 2D game seen from above, the player should be drawn in front of a desk when standing below it, and behind it when standing above it. I set the drawing order from the vertical position of each object, so that anything lower on the screen is drawn later.
+
+**Where did I come from?** Each floor is a separate scene, and Unity clears the old scene when it loads a new one. Taking the stairs therefore has to carry the player's position across. Each staircase stores the name of the next scene and the spot to arrive at, and an object that survives the change passes the position on.
+
+**Which way am I facing?** The character has separate walking and standing animations for four directions. The script compares horizontal and vertical speed and plays the animation for the larger one.
+
+## A backpack
+
+In January 2021 I completed GameDev.tv's _RPG Inventory Systems_ course, and the game has an inventory of the kind that course teaches. Items can be picked up by walking over them, dragged between 16 slots and dropped again. Each item is a data file with a name, picture and description, so a new one needs no code.
+
+There are four so far. The fridge asks "How are you carrying a fridge?!", and the plunger says "Is... that a plunger?"
+
+The project also contains a saving system that gives each object a unique ID and stores its state in a file. It is not complete: the inventory saves which items you hold, but not how many.
+
+## Where it stopped
+
+There are no lectures, exams, fights or societies, and the main menu is an empty scene. What exists is a building you can walk around, with doors, stairs and a backpack.
+
+I uploaded the old project to GitHub in January 2022 and set it aside for other work. My note in the repository says that I will start again once I know more C#, Unity and Blender, and that this version stays up so that the two can be compared.

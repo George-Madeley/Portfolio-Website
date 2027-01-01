@@ -1,0 +1,128 @@
+In my third year at Bath, I was one of six students designing a water tester for Team Bath Biodevices Without Borders, a non-profit university group. The goal was a low-cost, handheld device that tells someone whether their water is safe to drink. We aimed it first at South Africa.
+
+I was the business manager and built the **mobile app**. My teammates designed the sensing circuits, processing, power supply, Bluetooth output and housing.
+
+<Figure
+  src="water-tester/render-1"
+  caption="The team's CAD render of the tester. Water flows through the slots to the sensors. The housing was a teammate's work."
+/>
+
+## The whole product
+
+A user presses start and lowers the device into the water. Sensors measure chloride, conductivity, fluoride, nitrate, pH and turbidity (cloudiness). A microcontroller compares each value with its safe range, then lights an LED: green for safe, red for not safe.
+
+A green light is quick to read, but it hides the detail. That is where the app came in. The device sends the full reading to a phone over Bluetooth Low Energy (BLE), a low-power form of Bluetooth.
+
+<Figure
+  src="water-tester/block-diagram"
+  caption="The full product diagram from our team poster. Each colour is one person's sub-system, and the orange column on the right is mine."
+/>
+
+The team also wrote a feasibility study. It set limits such as surviving 0.5 m of water for 30 seconds, staying under 350 mm long and having no more than three buttons.
+
+<Figure
+  src="water-tester/specification"
+  caption="The team's specification diagram, covering testing, regulations, electronics and the physical design."
+/>
+
+## Choosing the tools
+
+I scored each option against weighted requirements before writing much code.
+
+| Decision        | Chosen                 | Compared with       | Main reason                                        |
+| --------------- | ---------------------- | ------------------- | -------------------------------------------------- |
+| Framework       | React Native           | Java, Kotlin, Swift | One codebase for Android and iOS                   |
+| Language        | TypeScript             | JavaScript          | Safer handling of user data                        |
+| Shared state    | Redux                  | Recoil              | Supports Bluetooth and server calls                |
+| Device link     | Bluetooth Low Energy   | NFC                 | NFC only reaches 10 cm, and the device is in water |
+| Charts          | React Native Chart Kit | Custom charts       | Faster to build                                    |
+| Accounts & data | Firebase               | Express.js          | Accounts and a database in one service             |
+
+## From sketch to prototype
+
+I drew every screen by hand first, then worked out how a user would move between them.
+
+<Figure
+  src="water-tester/app-wireframes"
+  caption="My wireframes for the ten main screens, including the map, readings, news and account pages."
+/>
+
+A teammate had set up a starter project in February 2023. In mid-March I converted it to TypeScript, rebuilt the navigation and started on the screens. Later that month I showed the team an early version filled with placeholder text, along with seven colour palettes to choose from.
+
+<Gallery columns={3}>
+  <Figure
+    src="water-tester/early-home"
+    caption="The early home screen, in its first colours."
+  />
+  <Figure
+    src="water-tester/early-dark"
+    caption="The same screen in dark mode."
+  />
+  <Figure
+    src="water-tester/early-readings"
+    caption="The readings list with placeholder text. Green is safe and red is unsafe."
+  />
+</Gallery>
+
+## The hard part: talking to the device
+
+BLE sends data in packets of up to 23 bytes, and one full message needs many of them. Nothing built in tells the app when a message has finished. I agreed a simple text format with the teammate who wrote the device's output code:
+
+```text
+chloride, conductivity, fluoride, nitrate, pH, time, turbidity?
+chloride, conductivity, fluoride, nitrate, pH, time, turbidity?
+date, latitude, longitude, time, isSafe!
+```
+
+A comma separates values, a question mark ends a reading and an exclamation mark ends the message. The app collects packets until it sees the exclamation mark, joins them together and unpacks the result.
+
+The Bluetooth connection itself was also awkward. It is a live object, and Redux should only hold plain data. I used Redux-Saga, a layer that sits between the two, to run the Bluetooth work and report back to Redux.
+
+<Figure
+  src="water-tester/app-structure"
+  caption="My diagram of how data moves through the app. Screens are at the bottom, stored state is in the middle, and the code that talks to Bluetooth and Firebase is at the top."
+/>
+
+My commit history has the first successful data stream on 28 April and the first successful build of the combined app on 2 May.
+
+## Breaking it on purpose
+
+I tested with an Arduino and the HM-10 Bluetooth module, running the team's output code. I then corrupted the message in different ways to see what the app would do.
+
+- **No end marker:** the app waited forever on the loading screen. I added a ten-second timeout.
+- **No reading separator:** the location and time came out wrong, because I was counting from the start of the list. Counting from the end fixed it.
+- **A missing value:** the app crashed. It now catches the error and shows a message.
+- **Two values swapped:** the app could not tell. Only a correct format on the device can prevent that.
+
+The map had a similar weakness. Any reading with missing or impossible coordinates stopped it from working, so I added a check before each marker is drawn.
+
+## The finished app
+
+The final version connects to a device, takes a reading, draws charts, saves readings to an account and plots them on a map so that other people can find safe water nearby.
+
+<Gallery columns={2}>
+  <Figure
+    src="water-tester/app-home"
+    caption="Home screen, where the user connects to a device."
+  />
+  <Figure
+    src="water-tester/app-readings"
+    caption="Saved readings. The cloud icon means a reading has been uploaded."
+  />
+  <Figure
+    src="water-tester/app-charts"
+    caption="One reading as a bar chart and a pie chart, using test data."
+  />
+  <Figure
+    src="water-tester/app-map"
+    caption="A test reading on the shared map. San Francisco was the default location during development."
+  />
+</Gallery>
+
+## What I would change
+
+The charts did not meet my own requirement to be easy to read. The library fixed the axis labels at four decimal places, which squeezed the bars, and the pie chart colours were hard to tell apart. Choosing it saved time, but custom charts would have suited the data better.
+
+Some Bluetooth and account errors also reached the console and not the user. I tested on two Android phones, a Samsung S8 and an S22.
+
+The code is public in the [Biodevices Without Borders app repository](https://github.com/Bath-Biodevices-Without-Borders/App), and other contributors added to it in late 2024.

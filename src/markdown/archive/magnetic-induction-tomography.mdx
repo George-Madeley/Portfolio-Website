@@ -1,0 +1,262 @@
+Magnetic induction tomography (MIT) makes an image of a conductive object without touching it. Coils create a changing magnetic field, the field sets up small currents inside the object, and other coils measure the effect. It has uses in testing materials, surveying the ground and medical imaging.
+
+For my master's dissertation at the University of Bath, I asked whether a neural network could look at those measurements and draw the object.
+
+## Working backwards from voltages
+
+Predicting the readings from a known object is called the forward problem. Going the other way, from readings to object, is the **inverse problem**, and it is much harder. Small changes in the readings can mean large changes in the image, and the field spreads out instead of travelling in straight lines. Traditional methods approximate this with linear equations, which are slow to compute and lose information.
+
+A neural network can learn the relationship from examples instead. That meant I needed a lot of examples.
+
+<Figure
+  src="magnetic-induction-tomography/sensor"
+  caption="The flat MIT sensor. Each of the 16 rings is a coil that can both create a field and detect one."
+/>
+
+The sensor drives one coil at a time at 20 kHz and measures the others. Sixteen coils give 120 unique pairs, so every reading is a list of 120 voltage differences.
+
+<Figure
+  src="magnetic-induction-tomography/signal"
+  caption="One reading: 120 voltage differences, one for each pair of coils. This is all the model gets to work from."
+  width={650}
+/>
+
+## Six weeks of moving metal
+
+I had 14 ready-made metal samples, which answered two different questions. Seven **aluminium** shapes, including letters and a plate with five holes, tested how well a model copes with complex shapes. Seven **copper** squares, from 100 mm down to 20 mm along a side, tested the smallest object it could find.
+
+<Gallery>
+  <Figure
+    src="magnetic-induction-tomography/aluminium"
+    caption="Six of the seven aluminium samples. The seventh is a plain square."
+  />
+  <Figure
+    src="magnetic-induction-tomography/copper"
+    caption="The copper squares, H to N, from 100 mm to 20 mm. The photos are not all to the same scale."
+  />
+</Gallery>
+
+I fixed a webcam above the sensor on a tripod, and a MATLAB script took a photo and a sensor reading at the same moment. The photo would become the correct answer for that reading. A paper pad with a 20 mm grid protected the sensor and helped me place each sample.
+
+<Figure
+  src="magnetic-induction-tomography/setup"
+  caption="The collection rig: a webcam on a tripod arm, looking straight down at a sample on the sensor."
+  width={650}
+/>
+
+Then I moved each sample around by hand, triggering every capture myself. It took **six weeks** and produced **77,730 readings**: 32,690 of aluminium, 37,040 of copper and 8,000 of an empty sensor.
+
+<Gallery>
+  <Figure
+    src="magnetic-induction-tomography/counts"
+    caption="Readings per sample. The counts are uneven, so I repeated readings from the smaller groups during training."
+  />
+  <Figure
+    src="magnetic-induction-tomography/coverage"
+    caption="How often each part of the sensor was covered. Large samples always overlap the middle, so the data favours the centre."
+  />
+</Gallery>
+
+## Turning photos into answers
+
+A model cannot learn from a photo full of grid lines and shadows. Each one had to become a clean black shape on a white background. I converted the photo to greyscale, then to pure black and white. Next I used a photo of the empty pad to erase the grid. That left gaps across the sample and specks around it, which I repaired with morphological opening and closing. These two operations shrink and grow shapes to remove noise.
+
+<Gallery columns={3}>
+  <Figure
+    src="magnetic-induction-tomography/clean-1"
+    caption="1. The webcam photo"
+  />
+  <Figure src="magnetic-induction-tomography/clean-2" caption="2. Greyscale" />
+  <Figure
+    src="magnetic-induction-tomography/clean-3"
+    caption="3. Black and white"
+  />
+  <Figure
+    src="magnetic-induction-tomography/clean-4"
+    caption="4. Grid removed, leaving gaps"
+  />
+  <Figure
+    src="magnetic-induction-tomography/clean-5"
+    caption="5. Gaps repaired"
+  />
+  <Figure
+    src="magnetic-induction-tomography/clean-6"
+    caption="6. Specks removed"
+  />
+</Gallery>
+
+I also saved each image at nine sizes, because the number of pixels a model must predict affects both its speed and its detail. Most of the experiments used 80 × 60 pixels.
+
+<Figure
+  src="magnetic-induction-tomography/resolutions"
+  caption="The same sample from 20 × 15 pixels up to 640 × 480."
+  width={550}
+/>
+
+## First question: what is on the sensor?
+
+I started with classification, where the model only names the shape or size. I compared six standard methods and tuned the settings of each one.
+
+One finding shaped the rest of the project. Adding a second reading, taken with the sensor empty, gave the model 240 inputs instead of 120. This helped most of the classifiers, and the weaker ones gained the most.
+
+<Figure
+  src="magnetic-induction-tomography/classifiers"
+  caption="Accuracy of each classifier with 120 inputs (pale) and with the empty-sensor reading added (dark). The axis starts at 0.60."
+  width={650}
+/>
+
+- **Shape (aluminium):** a decision tree reached 99.997%. K-nearest neighbours matched it but was 276 times slower.
+- **Size (copper):** a random forest reached 99.998%. Its only mistakes were three readings of the smallest square, which it took for the 70 mm one.
+
+<Gallery>
+  <Figure
+    src="magnetic-induction-tomography/confusion-shape"
+    caption="The decision tree on aluminium shapes. Every test reading is on the diagonal, which means it was correct."
+  />
+  <Figure
+    src="magnetic-induction-tomography/confusion-size"
+    caption="The random forest on copper sizes. The 3 in the bottom row marks its only errors."
+  />
+</Gallery>
+
+These scores have a catch. A classifier can only choose from the labels it was trained on. To handle anything else, the model has to draw what it senses.
+
+## Second question: what does it look like?
+
+I built seven types of generative model in PyTorch, several with many variations. Each turns 240 numbers into an image. I scored them by **mean absolute error** (MAE), the average difference between each predicted pixel and the true one:
+
+$$
+\text{MAE} = \frac{1}{n}\sum_{i=1}^{n}\left|y_i - \hat{y}_i\right|
+$$
+
+| Best version of each model        |         MAE |
+| :-------------------------------- | ----------: |
+| **U-Net variant**                 | **5.66e-5** |
+| Feedforward network               |     9.14e-5 |
+| Generative adversarial network    |     9.99e-5 |
+| Variational autoencoder           |     1.08e-4 |
+| Convolutional network             |     1.27e-4 |
+| Convolutional adversarial network |     1.71e-4 |
+| Residual network                  |     6.71e-4 |
+
+### A good score can hide a bad picture
+
+The plain feedforward network, my starting point, scored well and drew the large shapes clearly. The small T and X came out as grey smudges.
+
+<Figure
+  src="magnetic-induction-tomography/results-nn"
+  caption="The feedforward network. Left: the true shapes. Middle: what the network drew. Right: the error, where green means correct. The small X (c) and T (d) are blurred."
+/>
+
+Most of each image is empty background, so a model can score well while missing the object. I split the error into black pixels (the object) and white pixels (the background), and the problem became obvious.
+
+<Figure
+  src="magnetic-induction-tomography/nn-pixels"
+  caption="Feedforward network error for object pixels (blue) and background pixels (orange). The T and X groups, which include the smallest shapes, are far worse."
+  width={600}
+/>
+
+### What the failures taught me
+
+Each model tried to fix a weakness in the one before it:
+
+- **Convolutional networks** look at neighbouring pixels together, but their images were less clear than the feedforward network's.
+- **The residual network** has shortcuts between layers so that deeper networks can keep learning. Mine produced little more than grey clouds.
+- **Adversarial networks** train a generator against a second network that tries to spot fakes. The second network was unstable, so much of the training effort went into it.
+- **The variational autoencoder** squeezes the input into a small summary first. It coped better with small shapes but lost the five holes in the aluminium plate, because its summary looked the same as the plain square's.
+
+<Gallery>
+  <Figure
+    src="magnetic-induction-tomography/results-resnet"
+    caption="The residual network's output (middle) looks nothing like the true shapes (left)."
+  />
+  <Figure
+    src="magnetic-induction-tomography/gan-training"
+    caption="Training the adversarial network. The generator (red, orange) settles, while the second network (green, blue) keeps jumping."
+  />
+</Gallery>
+
+## The U-Net variant
+
+If squeezing the data lost detail, the next step was to expand it. U-Net is a network designed to outline regions in medical images. It shrinks an image while adding more channels of information, then builds it back up. Shortcuts carry the fine detail across.
+
+I worked out the rules that link its layer sizes and rebuilt it to **generate** an image instead of outlining one. My version turns the 240 readings into a 60 × 80 grid, expands that to 64 channels, and shrinks the grid while growing to 320 channels. It then rebuilds the image and joins it to the shortcut.
+
+<Figure
+  src="magnetic-induction-tomography/unet"
+  caption="My U-Net variant, from 240 readings at the top to a 60 × 80 image at the bottom. The left branch shrinks and rebuilds the data, and the straight line on the right is the shortcut."
+  width={520}
+/>
+
+It had the lowest error of any model, 38% lower than the feedforward network. The small X and T were still rough, but you could now see their position and some of their form.
+
+<Gallery>
+  <Figure
+    src="magnetic-induction-tomography/unet-training"
+    caption="The error falls quickly and then levels off. The lowest point came at epoch 494."
+  />
+  <Figure
+    src="magnetic-induction-tomography/unet-pixels"
+    caption="Object and background error for the U-Net variant. Note the scale: this chart is in steps of 1e-4, where the feedforward one was 1e-3."
+  />
+</Gallery>
+
+<Figure
+  src="magnetic-induction-tomography/results-unet-aluminium"
+  caption="The U-Net variant on aluminium. The large shapes, including the plate with holes (a), are almost perfect. The small X (c) and T (d) are still rough."
+/>
+
+<Figure
+  src="magnetic-induction-tomography/generators"
+  caption="The best version of each model, compared by error. Lower is better, and UNN1 is the U-Net variant."
+  width={650}
+/>
+
+## Where it stops working
+
+**Size.** The copper squares set the limit. The model could image squares down to **40 mm** along a side. At 30 mm and 20 mm it drew almost nothing.
+
+<Figure
+  src="magnetic-induction-tomography/results-unet-copper"
+  caption="The U-Net variant on copper. The 40 mm square (e) is just visible. The two smaller ones (f and g) are lost."
+/>
+
+<Figure
+  src="magnetic-induction-tomography/copper-heatmap"
+  caption="Object error for each copper square, from largest (H) to smallest (N). Every model gets worse as the square shrinks."
+  width={750}
+/>
+
+Position matters too. Small objects near the centre of the sensor were drawn more accurately than those near its edge, because the coils do not cover the area evenly.
+
+**New situations.** I then gave the model three things it had never seen:
+
+- **A new shape.** Given a circle, it drew either noise or a shape it already knew.
+- **Two objects at once.** It usually drew only the larger one, sometimes in the shape of the smaller.
+- **New angles.** I had only trained on quarter turns. At other angles it drew the nearest quarter turn, a different sample, or noise.
+
+<Gallery columns={3}>
+  <Figure
+    src="magnetic-induction-tomography/case-circle"
+    caption="A circle is drawn as a T, or as noise."
+  />
+  <Figure
+    src="magnetic-induction-tomography/case-multi"
+    caption="With two objects, one disappears."
+  />
+  <Figure
+    src="magnetic-induction-tomography/case-rotated"
+    caption="A turned X snaps back to a familiar angle, and a turned N becomes a T."
+  />
+</Gallery>
+
+These failures say something useful. The model seems to use the strength of the signal to place an object and the finer differences to decide its shape. It had learnt my samples well, but not shapes in general.
+
+## What I would do next
+
+- **Automate the collection.** Six weeks of moving samples by hand left less time for the models. I designed other U-Net structures that I could not test for the report.
+- **Use more varied data,** with new shapes, angles and more than one object.
+- **Vary the frequency.** Everything was measured at 20 kHz. Different frequencies could help with small objects, and with telling materials apart.
+- **Combine both approaches.** The classifiers recognised small samples that the image models missed, so one could guide the other.
+
+Speed would not be a barrier. At 160 × 120 pixels the model took about **1.35 ms** per image, well inside the 16.6 ms needed for 60 images a second. After handing in the report, I wrote a script that reads the sensor repeatedly and draws the model's image as an animation.

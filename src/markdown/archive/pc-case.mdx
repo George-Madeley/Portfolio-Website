@@ -1,0 +1,188 @@
+At sixth form I studied engineering and computer science. Both taught me about circuit boards and how to program them, but something was missing: the housing around the board. I was also interested in computers, and wanted to learn how to upgrade and build my own. For my Extended Project Qualification (EPQ), an independent project taken alongside A-levels, I joined the two: **can I design a desktop computer case for a variety of consumers?**
+
+<Figure
+  src="pc-case/side-by-side"
+  caption="The result: a midi tower (front) and a full tower (behind), designed and rendered in Fusion 360."
+/>
+
+## Getting to the right question
+
+My first titles were about money. Could I design a case for £100? Then it was £200. I dropped the price when I realised I could not work it out honestly: manufacturers make cases themselves or have private deals with suppliers, so any figure of mine would be a guess.
+
+Research changed the plan again. I saw that most cases come in two sizes, midi tower and full tower, so I decided to design one of each. The final question was about people instead: gamers, office workers and content creators.
+
+## Research, and taking computers apart
+
+I compared existing cases, recorded their specifications in a spreadsheet and averaged them to get a baseline. My first picks were the cases with the most reviews, but that favoured the big brands, so I switched to choosing at random across prices from £0 to £500. I also kept the two sizes apart, so that one did not distort the other.
+
+The hard part was dimensions. I could not find reliable published sizes for many parts, so I measured real ones. I opened up a college computer and took my own apart completely.
+
+<Gallery>
+  <Figure
+    src="pc-case/office-pc"
+    caption="Inside a college computer, showing how the motherboard, drive cage and cables are laid out."
+  />
+  <Figure
+    src="pc-case/parts"
+    caption="My own computer in pieces: power supply, motherboard, drives, graphics cards and fans, ready to measure."
+  />
+</Gallery>
+
+Cooling shaped the design most. Gamers and content creators push their processor and graphics card hard, and the heat has to go somewhere. I planned for both air and liquid cooling, so the front and top panels take one, two or three 120 mm or 140 mm fans, or the radiators to match.
+
+## Ideas on paper
+
+I sketched whole cases, front panels, top panels, controls and ways to lay out the parts, then asked other students which they preferred.
+
+<Gallery columns={3}>
+  <Figure
+    src="pc-case/sketch-case"
+    caption="A full case with a hinged side door."
+  />
+  <Figure src="pc-case/sketch-fronts" caption="Four front panels." />
+  <Figure
+    src="pc-case/sketch-tops"
+    caption="Top panels, including one with an exposed fan."
+  />
+</Gallery>
+
+<Figure
+  src="pc-case/sketch-layout"
+  caption="One idea laid everything flat in a row, including two cooling loops, graphics card and drives, for an open case on a wall."
+/>
+
+Drawing a whole case by hand was slow, and single parts were easier to draw than a complete case. After a short while I moved to Fusion 360, a CAD (computer-aided design) program, where I could go back and change earlier decisions.
+
+## Building it in CAD
+
+I started with the centre panel that holds the motherboard and added the rest around it. I drew most panels with the sheet metal tools, which work the way a real folded steel case is made. The chassis takes four motherboard sizes, from micro-ATX up to the large E-ATX, and has seven expansion slots.
+
+To check that everything would fit, I modelled the contents too: fans, radiators, power supply, graphics cards, an optical drive and a liquid cooling loop. The optical drive came from measurements of my own. They are there for scale, not as part of the product.
+
+<Figure
+  src="pc-case/chassis"
+  caption="The chassis with radiators and a cooling loop in place. The loop is for show: I did not simulate how well it would cool."
+  width={640}
+/>
+
+The outside was meant to look plain, so the air vents run around the rim of each cover and a spring-latched door hides the optical drive. That latch is based on the clips in my home computer.
+
+The front also has 16 knobs to control fans and lights. Most computers now do this in software, but I reasoned that an office might block that software, and a knob would still work.
+
+<Gallery>
+  <Figure
+    src="pc-case/office-io"
+    caption="The front sockets of the college computer, which I studied before designing my own panel."
+  />
+  <Figure
+    src="pc-case/sketch-io"
+    caption="Sketches for the controls: sockets, switches, sliders and a fold-down cover."
+  />
+</Gallery>
+
+<Model
+  caption="The case and its components. Use the slider to take it apart."
+  models={[
+    {
+      label: "PC case",
+      src: "pc-case/case",
+      alt: "3D model of the PC case with its fans, radiators, graphics cards and drives",
+    },
+  ]}
+/>
+
+I also learnt to animate in Fusion 360, and showed the result in my presentation:
+
+<Video
+  src="pc-case/exploded"
+  caption="My original animation of the midi tower coming apart and going back together."
+/>
+
+## One design, two sizes
+
+I did not design the full tower from scratch. I designed a base that screws on underneath the midi tower, and a taller front panel to cover the join. The base adds room for two more graphics cards, more drives, seven 120 mm fans and two triple radiators.
+
+<Gallery columns={3}>
+  <Figure
+    src="pc-case/s-chassis"
+    caption="The midi tower chassis standing on the full tower base."
+  />
+  <Figure
+    src="pc-case/rear"
+    caption="The back of the midi tower, with seven expansion slots and the power supply at the bottom."
+  />
+  <Figure
+    src="pc-case/s-rear"
+    caption="The back of the full tower. The extra graphics card slots are at the bottom."
+  />
+</Gallery>
+
+I named them after the Japanese words for junior and senior. The midi tower is _Kouhai_, the **K series**, and the full tower is _Senpai_, the **S series**. The names are on the front.
+
+## Breaking it on screen
+
+I had no physical case to test, so I used simulation. I gave each part a material (steel for the chassis and PC/ABS plastic for the covers), applied loads and 70 °C of heat, and let the software work out how it would bend and stretch. The videos exaggerate the movement: the real figures run from about a hundredth of a millimetre to just over one millimetre.
+
+**The top cover was the weak point.** With a 1 kg object on top, it bent by 0.5581 mm, mostly where it meets the front cover. That led to two changes. I reshaped the pegs that hold it on, so they cannot be pushed too far into the chassis, and I added a clip that passes the load to the front cover. The later study below shows the two covers working together, but with half the load, so it is not a direct before and after.
+
+<Video
+  src="pc-case/panel-stress"
+  caption="The top and front covers joined together with a 5 N load on top, about half a kilogram. The most it moves is 0.034 mm."
+/>
+
+**The chassis needed no changes.** I pushed on the centre panel with 55 N and then 110 N, my estimates for the weight of a computer without and with its case. The most any part moved was 0.05184 mm, at a thin strip beside the top fans. The highest stress was 4.2 MPa, and that steel starts to deform for good at 275.8 MPa.
+
+<Video
+  src="pc-case/static-stress"
+  caption="The midi tower chassis under load. Almost all of the movement is in the strip beside the top fans."
+/>
+
+**The base held the tower above it.** It moved by 0.009 mm at the front, where there is a gap for a fan.
+
+<Video
+  src="pc-case/base-stress"
+  caption="The full tower base carrying the weight of the midi tower. The front edge bends most."
+/>
+
+**Heat moved the chassis and top cover more than weight did.** I used 70 °C because I had found it was a typical temperature for a busy processor. It is a worst case, as it treats the whole part as being that hot.
+
+<Gallery>
+  <Video
+    src="pc-case/thermal-stress"
+    caption="The chassis with heat and load together. The top corners move most, by about 0.4 mm."
+  />
+  <Video
+    src="pc-case/panel-thermal"
+    caption="The top cover from below, with heat and load together. It spreads outwards by up to 1.2 mm at the edges."
+  />
+</Gallery>
+
+## Colours for different people
+
+A variety of consumers meant a variety of looks. I rendered the case in many colours and tried different lighting and camera angles before I chose the white version.
+
+<Gallery columns={3}>
+  <Figure src="pc-case/colour-yellow" caption="Yellow" />
+  <Figure src="pc-case/colour-green" caption="Green" />
+  <Figure src="pc-case/colour-pink" caption="Pink" />
+</Gallery>
+
+<Gallery>
+  <Figure
+    src="pc-case/k-series"
+    caption="The final K series, the midi tower."
+  />
+  <Figure
+    src="pc-case/s-series"
+    caption="The final S series, the full tower, with the extra base."
+  />
+</Gallery>
+
+## What I would do differently
+
+I answered my question: I designed two cases with room for all three groups. It was design work only, so neither case has been built, and my strength tests are only as good as the loads and materials I chose.
+
+- **Time.** Work for other subjects pushed my deadline back to July 2018, and I did most of the project in school holidays. Crashes and slow simulations did not help. I learnt to leave spare time for mistakes.
+- **Evidence.** The research was the weakest part. I would buy more parts and measure them.
+- **Structure.** I would split the model into more separate components, so that changing one part is easier.
+- **Design.** I would improve the cable management, add a cover for the power supply, and rethink the controls and how the glass clips in.

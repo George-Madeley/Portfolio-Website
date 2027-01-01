@@ -1,0 +1,66 @@
+In summer 2018, while at sixth form, I completed a Nuffield research placement at the School of Pharmacy, University of East Anglia. My task was to design a 3D implant that could help a torn tendon to heal.
+
+I started with little knowledge of biology, pharmacy or chemistry. The researchers there helped me to understand the injuries and how they are repaired.
+
+## Understanding the injury
+
+The project covered two places where tendons often tear: the Achilles tendon at the heel, and the rotator cuff, a group of four muscles and tendons around the shoulder. Older people and athletes are most at risk. One source I used put Achilles tears at about 1 in 15,000 people, rising to 1 in 8,000 among athletes.
+
+I began with published ultrasound studies to find out how large these tendons are. In one study, the Achilles tendon averaged 14.4 mm wide and 5.6 mm thick in men, and 13.3 mm by 5.4 mm in women.
+
+I then looked at five implants already on the market. They shared a pattern: each is stitched to the tendon at certain points, not along its whole edge. That means the load follows set paths through the implant. I wanted to control those paths.
+
+## Five nets
+
+My idea was a net, with a repeating shape that decides how stress travels. I designed five in Fusion 360: triangles, hexagons, circles and two different arrangements of squares.
+
+To compare them fairly, I kept everything else the same. Every net had 4 mm strands and a hexagonal outline 100 mm across, and every repeating shape was drawn from the same 10 mm circle.
+
+I fixed one side of each net and pulled on the opposite side in simulation, with forces up to 200 N in steps of 10 N. I then repeated this in two more directions, at 60° and 120°. The real implant material was newly developed, so I used low-density polyethylene in its place.
+
+## When the plan got too big
+
+I also designed three variations of each net: one with a thin 2 mm shell, one with a 6 mm ball at every junction, and one with both. That took me from five designs to twenty, and from 300 simulations to 1,200.
+
+My computer could only run one simulation at a time. Fusion 360 could run batches on its own servers, but the internet connection was too slow to upload them all.
+
+So I changed the order of the work. The five original nets would show the biggest differences between shapes, so I compared those first. The variations would then only be needed for the winning shape, which removed 720 simulations from the plan.
+
+## What the simulations showed
+
+The triangular net stretched least, by about 1 mm on average. The hexagonal net stretched most, by more than 9 mm on average.
+
+<Figure
+  src="nuffield-research/extension"
+  caption="How far each net stretched as the force increased, in the first direction tested. A steeper line means a stiffer net. Chart from my report."
+/>
+
+The safety factor shows how far a design is from failing: below 1, it is expected to fail. Fusion 360 caps the value at 15. The triangular net averaged 5.07 and the hexagonal net 0.74.
+
+<Figure
+  src="nuffield-research/safety-factor"
+  caption="Safety factor against force in the first direction. The triangular net and one of the square nets stay above 1 all the way to 200 N. Chart from my report."
+/>
+
+<Figure
+  src="nuffield-research/stress-strain"
+  caption="Stress (in MPa) against strain, which is stretch as a share of length. The slope gives the stiffness of the material. The triangular and first square lines are very short, because those nets barely stretched. Chart from my report."
+/>
+
+I ranked the nets from 1 (best) to 5 (worst) for stiffness, extension and safety factor in each direction, then averaged the ranks.
+
+| Net        | 0°  | 60° | 120° | Average |
+| ---------- | --- | --- | ---- | ------- |
+| Triangular | 1   | 1   | 1    | 1.0     |
+| Square 2   | 3   | 2   | 2    | 2.3     |
+| Circular   | 4   | 3   | 3    | 3.3     |
+| Square 1   | 2   | 4   | 4    | 3.3     |
+| Hexagonal  | 5   | 5   | 5    | 5.0     |
+
+The triangular net came first in every direction. The first square net is a useful contrast: it was second when pulled one way, and fourth in the other two.
+
+## What was still missing
+
+The triangular net was the best of the five, but it was not a finished implant. Healthy tendon is strong because its fibres run parallel to each other. My net did not guide new cells to line up in that way, which could cause problems when the joint turns or carries a load. The results also came from simulation with a substitute material, not from a physical test.
+
+I passed my designs and results to the research team, and agreed to carry on working on the implant with them after the placement ended.

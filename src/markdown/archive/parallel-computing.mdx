@@ -1,0 +1,104 @@
+Splitting work across many processors should make it faster. In my parallel computing module at the University of Bath I wrote the same calculation twice in **C**, for two very different kinds of machine, to find out when that is true. The first version was slower than using no parallelism at all.
+
+## The problem
+
+The **relaxation technique** is a way of solving differential equations on a grid. Every value is replaced by the average of its four neighbours:
+
+$$
+x'_{i,j} = \frac{x_{i-1,j} + x_{i+1,j} + x_{i,j-1} + x_{i,j+1}}{4}
+$$
+
+The edges stay fixed, and the process repeats until no value changes by more than a chosen **precision**. A larger grid means more work in each round, and a finer precision means more rounds.
+
+It looks ideal for sharing out, but there is a catch. Every round depends on the one before, so all the workers must finish and exchange results before anyone can continue.
+
+Two measures show whether the sharing pays off. **Speed-up** compares the time on one processor, $T_1$, with the time on $p$ of them. **Efficiency** is the share of each processor that does useful work:
+
+$$
+S_p = \frac{T_1}{T_p} \qquad E_p = \frac{S_p}{p}
+$$
+
+## Part one: threads that share memory
+
+In autumn 2022 I used threads, which are workers inside one program that can all see the same memory. Each thread gets an equal block of the grid. It reads from one copy of the grid and writes to another, so no thread can read a value that is half updated.
+
+The difficult part was agreeing when to stop. Each thread knows only whether its own block has settled. They combine their answers in one shared flag, and it took **three barriers** in every round to do that safely. A barrier is a point where every thread must wait for the slowest.
+
+I tested each thread count from 1 to 44, 100 times each, against a sequential version, and the answers always matched. Then I timed it.
+
+<Figure
+  src="parallel-computing/shared-speedup"
+  caption="A 100 × 100 grid. Left: the parallel runtime rises steadily as threads are added. Right: the speed-up never passes 1, so it never beats the sequential version."
+/>
+
+More threads made it slower. A 100 × 100 grid is so little work that creating the threads and waiting at barriers took longer than the calculation.
+
+<Figure
+  src="parallel-computing/shared-scaling"
+  caption="Left: finer precision widens the gap, because every extra round adds more waiting. Right: on larger grids the two versions grow closer."
+/>
+
+The right-hand graph held the useful clue. Finer precision adds more rounds, and so more waiting. A larger grid adds more work to each round, which makes the waiting matter less. At 900 × 900 the parallel version took 0.40 s against 0.34 s, and the relative gap was shrinking.
+
+## Part two: processors that send messages
+
+The second version ran on a computing cluster, on up to **160 cores**. Here the processors do not all share memory. They have to send each other messages, using a library called **MPI**.
+
+Each core receives a strip of rows. To average its top and bottom rows it needs the rows just beyond them, which belong to its neighbours. So each round has four steps:
+
+1. swap edge rows with the cores above and below
+2. calculate the averages
+3. send word to the main core on whether this strip has settled
+4. hear back whether everyone can stop
+
+If the rows do not divide evenly, the first few cores take one extra row each.
+
+### Two bugs worth remembering
+
+My first comparison with the sequential version failed: three values in a 10 × 10 grid did not match. Printing them did not help, because they looked identical. The cause was one character. One version stopped when the change was _less than_ the precision, and the other when it was _less than or equal to_ it.
+
+The second appeared when there were more cores than rows. The spare cores had nothing to swap, so the program broke. I added a check that refuses to run in that case.
+
+### When it pays off
+
+<Figure
+  src="parallel-computing/distributed-size"
+  caption="Runtime against grid size. Darker lines use fewer cores, and the darkest is the sequential version, which shoots up first. The right-hand graph zooms in on small grids."
+/>
+
+Below about 500 × 500, the sequential version still won. Above that, it fell far behind. On a 10,000 × 10,000 grid it took 62.5 s, and 80 cores took 4.2 s.
+
+| Cores | Time, 10,000 × 10,000 grid | Speed-up | Efficiency |
+| ----: | -------------------------: | -------: | ---------: |
+|     1 |                     62.5 s |        1 |       100% |
+|    20 |                      6.8 s |      9.2 |        46% |
+|    40 |                      4.5 s |     13.8 |        35% |
+|    80 |                      4.2 s | **15.0** |        19% |
+|   160 |                      4.6 s |     13.6 |         8% |
+
+More cores helped only up to a point. Past 80, the extra messages cost more than the extra hands were worth.
+
+<Figure
+  src="parallel-computing/distributed-speedup"
+  caption="Speed-up against number of cores, for different grid sizes (left) and precisions (right). Lighter shades are harder problems, which gain the most."
+/>
+
+Finer precision gained even more, with a speed-up of about **35** at the finest setting. There, 60 and 80 cores were almost level.
+
+<Figure
+  src="parallel-computing/distributed-efficiency"
+  caption="Efficiency falls as cores are added, because each one spends more of its time waiting for messages."
+/>
+
+I also tried grids filled with random numbers, which took far longer to settle. At 800 × 800, the time dropped from 1,006 s to 29 s on 80 cores.
+
+<Figure
+  src="parallel-computing/distributed-random"
+  caption="Random grids, with the sequential version in black and 80 cores in grey. Larger sequential runs passed the 20-minute limit on the cluster, so the black lines stop early."
+/>
+
+## What I learnt
+
+Parallel code has a fixed cost, and the problem must be large enough to repay it. The question is less "how many cores?" than "how much work does each core do between conversations?"
+
+Looking back, I would change three things. Each core reserved space for the whole grid, which limits how large a problem it can handle. MPI also has built-in functions that combine several of the messages I wrote by hand. And I would test larger grids, because that is where the cluster had the most left to give.

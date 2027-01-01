@@ -1,0 +1,78 @@
+When a neuron fires, it produces a tiny electrical spike, and different types of neuron produce spikes of different shapes. If a program can find the spikes in a recording and sort them by shape, it can tell which type of neuron fired and when.
+
+This was a coursework project in my final year at the University of Bath. I had one clean recording from a rat's brain with every spike labelled. I also had five more without labels, each noisier than the last. The task was to find every spike in those five and decide which of **five types** it was.
+
+<Figure
+  src="eeg-spikes/clean"
+  caption="Spikes from the clean recording, overlaid by type. Classes 1 to 5 are the five neuron types, and class 0 is background. Each type has its own height and shape."
+/>
+
+## Why noise makes it hard
+
+In the clean recording the five shapes are easy to tell apart. The quietest of the other recordings had a signal-to-noise ratio of about 60 dB, where the noise is barely visible. In the worst, the noise was stronger than the signal.
+
+During development I added artificial noise to the clean recording at several levels. The neat bundles spread out and began to overlap. The final version relied on filtering instead, and trained on the clean recording.
+
+<Figure
+  src="eeg-spikes/noisy"
+  caption="The same clean spikes after I added 60% noise. The edges between the types start to disappear."
+/>
+
+## How it works
+
+My program treats the problem in two parts, finding spikes and then naming them:
+
+1. **Filter.** A band-pass filter removes slow drift and fast noise.
+2. **Find the peaks.** It searches for local peaks above a threshold, which I set separately for each recording.
+3. **Cut a window.** It takes 30 samples before each peak and 60 after, and rescales them.
+4. **Clean and balance the training data.** It removes unusual examples and uses equal numbers of each type, so the model does not favour a common one.
+5. **Classify.** It compares each window with the labelled examples and picks the type of the three closest matches.
+
+The last step is **k-nearest neighbours**, one of the simplest methods in machine learning. I also wrote a neural network and a nearest-centroid classifier, but k-nearest neighbours is the one in the final version.
+
+Spikes that overlap caused a subtle bug. When two neurons fired close together, both labels could attach to the same peak, which taught the model the wrong shape. I changed the code to remember which peaks were taken and move on to the next one.
+
+<Figure
+  src="eeg-spikes/spikes-quiet"
+  caption="Windows from the quietest recording, grouped by predicted type, from a version during development. The extra bumps at the sides are neighbouring spikes."
+/>
+
+## Four attempts in ten days
+
+I could submit results for automated scoring, and I did so four times in December 2023. Two numbers mattered for finding spikes. **Precision** is the share of reported spikes that were real. **Recall** is the share of real spikes that were found.
+
+The first attempt looked good on recall, at 97% for the quietest recording. Its precision was 6%. It had reported 36,905 spikes where there were about 2,300, so it found nearly everything by pointing almost everywhere.
+
+The second was worse. Both numbers were below 3% on every recording.
+
+I then rebuilt the detection step around peaks and windows. The third attempt reached 97% precision on the quietest recording, but only 20% of its labels were right, because most were swapped between types.
+
+The fourth fixed that. Its results were:
+
+| Signal-to-noise ratio | Precision | Recall | Correct type |
+| :-------------------- | --------: | -----: | -----------: |
+| 60 dB                 |       77% |    93% |          84% |
+| 40 dB                 |       88% |    93% |          71% |
+| 20 dB                 |       80% |    88% |          60% |
+| 0 dB                  |       77% |    80% |          77% |
+| Below 0 dB            |       68% |    72% |          58% |
+
+"Correct type" covers only the spikes that were found. With five types, guessing would give about 20%.
+
+<Figure
+  src="eeg-spikes/counts"
+  caption="Spikes of each type: my estimate of the true number (blue) against my program's count (orange). D2 is the quietest recording and D6 the noisiest."
+/>
+
+The fourth attempt was not better everywhere. The third had named 93% of spikes correctly at 40 dB, against 71% here. The changes that helped the noisiest recordings cost accuracy on some of the quieter ones.
+
+<Figure
+  src="eeg-spikes/spikes-loud"
+  caption="Windows from the noisiest recording, from a version during development. The shapes that were clear at the start are now buried."
+/>
+
+## What I learnt
+
+- **One number can mislead.** A recall of 97% meant little without precision beside it.
+- **Preparation mattered more than the model.** Most of the improvement came from finding, aligning and rescaling the spikes, and then a simple classifier could do its job.
+- **Hand-tuning has a limit.** I chose a threshold for each recording and used the early scores to estimate how many spikes to expect. A new recording would need tuning again, so a threshold that adapts to the noise is what I would build next.

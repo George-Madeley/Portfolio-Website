@@ -1,0 +1,70 @@
+This program answers a common question in electronics: if I connect these components between a source and a load, what comes out the other end? I wrote it in Python for a second-year university module in spring 2021.
+
+It reads a text file that describes a circuit, works out the voltages, currents, power, impedance and gain at every frequency requested, and writes the results to a table.
+
+## One small matrix per component
+
+The method is called ABCD analysis. Each component becomes a 2 by 2 matrix that links the voltage and current on its left to those on its right. A component in line with the signal and a component connected to ground look like this:
+
+$$
+\begin{bmatrix} 1 & Z \\ 0 & 1 \end{bmatrix}
+\qquad
+\begin{bmatrix} 1 & 0 \\ 1/Z & 1 \end{bmatrix}
+$$
+
+$Z$ is impedance, which is resistance that can change with frequency. Multiply the matrices together in order and the result describes the whole circuit, however long it is.
+
+That suited a small class. Each `CircuitBlock` holds one component and a link to the block before it, so the total is a short piece of recursion:
+
+```python
+if self.previousBlock == None:
+    return self.matrixABCD
+else:
+    return np.matmul(self.previousBlock.TotalMatrix(frequency), self.matrixABCD)
+```
+
+## Plan first, then build from the bottom up
+
+I wrote a design document in March before starting the code. It listed each function, what it took in, what it returned and how I would test it.
+
+<Figure
+  src="circuit-analysis/flowchart"
+  caption="The function flowchart from my design document. The three boxes at the bottom right are helpers. Two of them turned out to be unnecessary, and I removed them."
+/>
+
+I then coded the smallest functions first and tested each one before using it in the next. Reading the input needed a lot of checks. A value might be written as `50`, `50m` or `50e-03`. My first version saw the "e" in `50e-03`, treated it as a unit prefix and returned 50. Another early version accepted "pn" as a prefix, because it only checked whether the letters appeared in a list.
+
+## What the test files found
+
+The module supplied a set of circuits with known answers. On the first full run, 12 of the 21 tests I could use passed. The failures led to three real bugs:
+
+- **Power was wrong in circuits with capacitors or inductors.** I had multiplied voltage by current. With complex numbers, the current has to be replaced by its complex conjugate first.
+- **Input impedance was slightly wrong.** I was passing in the source impedance where the load impedance was needed. Voltage and current were correct because they called the same function properly, which made the bug harder to see.
+- **Long circuits crashed.** I decided whether a component went to ground by looking for a "0" in its name. That worked until node 10. Checking whether the second node equals zero fixed it, and I also changed how blocks are named so that they sort in the right order.
+
+After the fixes, my report recorded 19 passes out of 21. For one of the two failures, the log shows a mismatch of about 0.00000000000002, where the program gave zero. My report put tiny differences like this down to rounding.
+
+## Trying it on a new circuit
+
+To show what the program does, here is a circuit written for this page: a five-part filter designed to pass signals below 1 MHz and block those above.
+
+```text
+<CIRCUIT>
+n1=1 n2=0 C=1.967n
+n1=1 n2=2 L=12.88u
+n1=2 n2=0 C=6.366n
+n1=2 n2=3 L=12.88u
+n1=3 n2=0 C=1.967n
+</CIRCUIT>
+```
+
+<Figure
+  src="circuit-analysis/filter-response"
+  caption="Output of my original 2021 program for the filter above, with a 2 V source and 50 Ω at each end. It was run and plotted for this page. The grey line is the textbook formula for this type of filter."
+/>
+
+The result follows the textbook curve to within 0.02 dB, and sits at -3 dB at 1 MHz, where the filter was designed to cut off.
+
+## Looking back
+
+The program only handles components in a chain, not any network you could draw. Almost every function also checks the type of its inputs by hand, which makes the code long. The bug at node 10 carries the clearest lesson: small tests passed for a reason that stopped being true at a larger size.

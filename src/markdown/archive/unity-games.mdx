@@ -1,0 +1,86 @@
+In January 2022 I started the Unity 3D course from [GameDev.tv](https://gamedev.tv/courses/unity-complete-3d). Each section teaches a few ideas by building one small game. I kept each game in its own repository, and by March I had built four and set up the fifth.
+
+I have no screenshots from the time. The pictures on this page are new drawings made from the original scene files. Positions, sizes and routes come from the files. Simple shapes stand in for the models I used in Unity, and some of the colours are approximate.
+
+## Obstacle Course: making things move
+
+The first section covers player input, collisions, variables and `if` statements. The result is a walled arena with a green player, a spinning bar, a block and a cube that falls from above.
+
+<Figure
+  src="unity-games/obstacle-course"
+  caption="Obstacle Course, redrawn from its scene file: the player in green, the spinner in yellow and the cube waiting to drop in red."
+/>
+
+There are five short scripts. `Mover` turns key presses into movement, scaled by the time since the last frame so that the speed is the same on any computer. `Dropper` hides its cube, then shows it and switches on gravity after three seconds. `ObjectHit` turns an object red when the player touches it and tags it as hit, and `Scorer` uses that tag to avoid counting the same object twice.
+
+I wrote the parts but never built a full course from them. The score only appears in the developer console.
+
+## Project Boost: working with physics
+
+In Project Boost you fly a rocket from a blue pad to a green one. Holding W pushes the rocket along its own axis, and A and D tilt it. Gravity does the rest. This section introduces forces, and splitting code into classes.
+
+<Gallery columns={2}>
+  <Figure
+    src="unity-games/project-boost-1"
+    caption="Level 1: one fixed block."
+  />
+  <Figure
+    src="unity-games/project-boost-2"
+    caption="Level 2: the tall block rises 20 units and falls again once a second."
+  />
+</Gallery>
+
+The moving block follows a sine wave, which gives a smooth start and stop without any animation:
+
+```csharp
+float cycles = Time.time / period;
+const float tau = Mathf.PI * 2;
+float rawSinWave = Mathf.Sin(cycles * tau);
+float movementFactor = (rawSinWave + 1f) / 2f;
+Vector3 offset = movementVector * movementFactor;
+transform.position = startingPosition + offset;
+```
+
+Two details needed care. Unity's physics and the steering code can both rotate the rocket, so the script freezes the physics rotation while the player steers. A crash can also touch several surfaces in a row, so an `isTransitioning` flag stops the explosion from playing more than once. I added two cheat keys for testing: L skips a level and C turns collisions off.
+
+## Argon Assault: a flight on rails
+
+Argon Assault is a rail shooter: the plane follows a fixed route, and the player moves it around the screen to dodge and shoot. This section covers terrain and Unity's Timeline, a tool for planning movement over time.
+
+<Figure
+  src="unity-games/argon-assault"
+  caption="The Argon Assault valley, redrawn from the terrain file. The red line is the 24-second flight path, which runs under the bridge. The yellow markers are the two enemies."
+/>
+
+The map is 600 metres across and has 7,199 trees. The route is set by 18 keyframes. The plane starts on high ground, drops into the valley, flies under the bridge and climbs out again.
+
+The plane also tilts as it moves. Pitch depends on both the height on screen and the key being pressed, yaw depends on the sideways position, and roll depends only on the keys. Together these make the plane bank into a turn instead of sliding across the screen.
+
+The bullets are particles, not objects. When one hits an enemy, the enemy loses health and the score goes up. I stopped once the basics worked. The level has only two enemies, because I wanted to learn more C#, Unity and Blender before designing the rest.
+
+## Realm Rush: finding a path
+
+Realm Rush is a tower defence game, and the one I took furthest. Battering rams march from one castle to another, and you place ballistas to stop them. You start with 250 gold and a ballista costs 50. Each ram you destroy earns 25 gold, and each one that gets through steals 25. If you go below zero, the level restarts.
+
+In the first version the rams followed a fixed list of road tiles. I then replaced it, on a separate branch, with a breadth-first search. The search spreads out from the start one tile at a time until it reaches the castle, which always gives a shortest route. The rams can now react to the player:
+
+<Video
+  src="unity-games/realm-rush-route"
+  caption="The path-finding logic replayed on the final level. The tower positions were picked for this demonstration. Each new tower makes the ram find another route, and a tower that would seal off the castle is refused."
+/>
+
+Before placing a tower, the game marks the tile as blocked and runs the search again. If no route is left, the tower is not allowed.
+
+Three other parts of this game are worth describing:
+
+- **Object pooling.** The game creates five rams at the start and reuses them, instead of creating and destroying them all the time.
+- **Tools for the designer.** A script labels every tile with its coordinates in the editor. Later I made it colour the tiles the search had explored and the final path, so that mistakes were easy to see.
+- **A difficulty ramp.** A ram takes three hits at first. Each time it is destroyed, it comes back needing two more.
+
+## Zombie Runner: not built
+
+The last section of the course is Zombie Runner. I created the project on 9 March 2022, the same day I finished path-finding in Realm Rush, and the repository still holds only an empty Unity scene.
+
+## What these projects taught me
+
+Across the four games I practised giving each script one job, exposing settings so that a level can be tuned without touching code, and building tools that show what the program is doing. These are learning projects: the course set the theme for each game, and the detailed models, music and effects came from the course or from asset packs.

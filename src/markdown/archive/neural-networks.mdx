@@ -1,0 +1,99 @@
+Libraries can build a neural network in a few lines. For this coursework in my final year at the University of Bath, I wrote one myself, with NumPy for the matrix arithmetic, and then searched for the settings that made it work best.
+
+## Starting with one neuron
+
+A single artificial neuron multiplies each input by a weight, adds a bias and decides whether to fire:
+
+$$
+y = \theta\left(\sum_{i} w_i x_i + b\right)
+$$
+
+With two inputs, that amounts to drawing one straight line between "yes" and "no". This is enough for a logic gate such as AND. It is not enough for XOR, which is true when exactly one input is on, because no single line separates the two answers. Combining three neurons solves it.
+
+<Gallery>
+  <Figure
+    src="neural-networks/and-gate"
+    caption="AND: one line separates the true case (green) from the false ones (red)."
+  />
+  <Figure
+    src="neural-networks/xor-gate"
+    caption="XOR: it takes two lines, and a third neuron to combine them."
+  />
+</Gallery>
+
+## Scaling up
+
+I then wrote a class that supports any number of inputs, outputs, hidden layers and neurons. It learns by **backpropagation**: it compares its answer with the correct one, passes the error back through the layers, and adjusts every weight a little. This is the heart of it:
+
+```python
+product = layerError * activationOutput * (1.0 - activationOutput)
+dotProduct = (prevActivationOutput @ product.T).T
+self.weights[-layerIdx] += self.learningRate * dotProduct
+```
+
+The test was **MNIST**, a well-known set of handwritten digits. Each image is 28 × 28 pixels, so the network has 784 inputs and ten outputs, one for each digit.
+
+## Searching for good settings
+
+The **learning rate** controls how far the weights move each time. I trained networks with 50 to 950 hidden neurons across a range of learning rates from 0.01 to 0.9, with one pass over the data each.
+
+<Figure
+  src="neural-networks/learning-rate"
+  caption="Accuracy on MNIST for each learning rate (across) and number of hidden neurons (down). Dark green is best."
+  width={650}
+/>
+
+The pattern runs in vertical bands, so the learning rate matters far more than the size of the network:
+
+- **Above 0.5,** the network overshoots good solutions, and accuracy falls below 90%.
+- **Below 0.03,** it learns too slowly to finish in one pass.
+- **In between,** almost any size works, unless the network is very small.
+
+The best result was **96.34%**, with 400 neurons and a learning rate of 0.1.
+
+### More layers did not help
+
+Adding a second hidden layer seemed the obvious next step. It made things worse: the best result was 94.31%. My explanation at the time was overfitting, which means learning the training data too closely.
+
+<Figure
+  src="neural-networks/second-layer"
+  caption="Accuracy with a second hidden layer of different sizes. None of them reached the 96.34% of the single layer."
+  width={600}
+/>
+
+### More patience did
+
+A full pass over the training data is called an **epoch**. With a learning rate of 0.1, accuracy peaked early and then slipped back. With 0.01, it started lower but kept climbing, and reached **98.32%** after 58 epochs.
+
+<Figure
+  src="neural-networks/epochs"
+  caption="Accuracy over 100 epochs. The slower learning rate (orange) starts behind, then overtakes."
+  width={600}
+/>
+
+| Step                              | MNIST accuracy |
+| :-------------------------------- | -------------: |
+| One hidden layer, one epoch       |         96.34% |
+| Two hidden layers, one epoch      |         94.31% |
+| One layer, 58 epochs, slower rate |     **98.32%** |
+
+## A harder test
+
+**Fashion MNIST** has the same format, but shows items of clothing. I repeated the experiments and reached **88.73%**, with 150 hidden neurons, a learning rate of 0.01 and 47 epochs.
+
+<Gallery>
+  <Figure
+    src="neural-networks/fashion"
+    caption="The same search on Fashion MNIST. Good settings form a narrower band, at lower learning rates."
+  />
+  <Figure
+    src="neural-networks/fashion-epochs"
+    caption="Fashion MNIST over 100 epochs. The faster rate (blue) never settles."
+  />
+</Gallery>
+
+The clothes look more like each other than the digits do, so the classes are easier to confuse.
+
+## What I learnt
+
+Tuning beat complexity. A single hidden layer with a slow learning rate and enough time outperformed a deeper network. The next improvement would need a different design. My network treats an image as a flat list of numbers, whereas a convolutional network looks at neighbouring pixels together. I used that idea later in my [dissertation](/projects/archive/magnetic-induction-tomography).

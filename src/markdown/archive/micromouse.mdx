@@ -1,0 +1,104 @@
+The task in this second-year project was to design an electronic mouse that follows a wire taped to a table. The wire carries a 20 kHz signal. Two sensors at the front of the mouse pick it up, and two motors steer.
+
+I worked in a team of three in spring 2021. The design notes for the input and output circuits below are mine, and the finished design and report were a team effort. Because of the pandemic we could not build the mouse, so everything had to be proved by calculation, simulation in **PSpice** and one small breadboard test.
+
+## Three systems, one signal
+
+We split the mouse into input, process and output, and agreed what would pass between them. A single voltage carries the steering information: 0 V means the left sensor is closer to the wire, 5 V means the right sensor is closer, and 2.5 V means the mouse is centred.
+
+<Figure
+  src="micromouse/block-diagram"
+  caption="The full system, from sensors on the left to motors on the right. Both sensors are labelled 'Right' by mistake: the lower one should say 'Left'."
+/>
+
+## Listening for the wire
+
+I worked through the circuits by hand before drawing them in the simulator. The first stage is a bandpass filter, which lets through signals near 20 kHz and blocks the rest.
+
+<Figure
+  src="micromouse/notes-bandpass"
+  caption="My design notes for the bandpass filter, with component values for a 2 kHz bandwidth centred on 20 kHz."
+  width={520}
+/>
+
+The simulation agreed with the notes, with a sharp peak at 20 kHz. The simulator had no noisy signal source, so we could not show how well the filter removes real noise.
+
+<Figure
+  src="micromouse/sim-bandpass"
+  caption="Bandpass filter response, plotted from our PSpice simulation data."
+/>
+
+Next, a peak detector turns the fast wave into a steady voltage that shows how strong the signal is. The first values did not work. The capacitor discharged too quickly, and the smoothing stage made the signal less smooth. We raised the discharge resistor from 25 Ω to 1 kΩ and changed the smoothing parts to 100 nF and 1 kΩ.
+
+<Figure
+  src="micromouse/sim-peak"
+  caption="The peak detector and smoothing stage after those changes, plotted from our PSpice data. About 20% of the voltage is lost in smoothing."
+/>
+
+A differential amplifier then subtracts one sensor from the other, and a summing amplifier shifts the answer into the 0 to 5 V range that a microcontroller can read.
+
+<Figure
+  src="micromouse/input"
+  caption="The complete input circuit in OrCAD. It still shows an early gain of 50. We later calculated that it should be about 3.3, but the software licence ended before the drawing was updated."
+/>
+
+Joining the stages exposed new problems. PSpice gave errors with the filters connected, so we tested the combined circuit without them. The output settled at 1.61 V, which was 0.36 V above our prediction.
+
+## Testing the code with an LED
+
+An Arduino Uno reads the steering voltage and sets the speed of each motor using pulse width modulation (PWM), which switches a pin on and off quickly to control average power.
+
+```cpp
+float potentiometer = analogRead(inputPin);
+float percentage = potentiometer / 1023;
+analogWrite(rightMotor, percentage * 255);
+analogWrite(leftMotor, (1 - percentage) * 255);
+```
+
+There were no motors to try it on, so we used a breadboard. A potentiometer stood in for the sensors, and the red and blue channels of an LED stood in for the right and left motors.
+
+<Gallery columns={3}>
+  <Figure
+    src="micromouse/led-red"
+    caption="Red: one motor at full power, to turn."
+  />
+  <Figure
+    src="micromouse/led-purple"
+    caption="Purple: both motors at half power, to go straight."
+  />
+  <Figure
+    src="micromouse/led-blue"
+    caption="Blue: the other motor at full power, to turn the other way."
+  />
+</Gallery>
+
+Turning the potentiometer faded the LED smoothly from red through purple to blue, so the steering code worked.
+
+## Driving the motors
+
+To lap the track in 15 seconds, each wheel had to turn at about 637 rpm, which needed 3.6 to 4.1 V. Steering alone averages only 2.5 V. We added a third "driver" signal of about 1.25 V to both motors, which could also be raised on the long straight and the ramps.
+
+Each PWM signal first passes through a digital-to-analogue converter that smooths it into a steady voltage. Two filter stages in a row gave a clean output, but took about 100 ms to settle.
+
+<Figure
+  src="micromouse/sim-dac"
+  caption="Converter output for three PWM duty cycles (the share of time the signal is on), plotted from our PSpice data."
+/>
+
+<Figure
+  src="micromouse/output"
+  caption="The complete output circuit. The middle channel is the driver signal, which is added to both motors."
+/>
+
+<Figure
+  src="micromouse/sim-motors"
+  caption="The whole output system during a turn, plotted from our PSpice data. The motors settle at 5.0 V and 2.7 V, against predictions of 5 V and 2.5 V."
+/>
+
+Two of my ideas did not survive. I tried switching the 9 V supply with a transistor, but could not combine it with the converter without disturbing the circuit. I also looked at a closed-loop motor drive, which corrects its own speed, but did not know how to simulate a motor in OrCAD.
+
+## What we could and could not prove
+
+Each part worked in simulation, and the code worked on a real Arduino. We could not simulate the code and the circuits together, so the full mouse remains untested.
+
+The results make a good case for testing stages as a chain as well as one at a time. Several problems only appeared when two working circuits were connected.

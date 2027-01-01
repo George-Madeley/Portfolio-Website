@@ -1,0 +1,92 @@
+Edge detection finds the outlines of objects in an image. It works by looking for sudden changes in brightness, and noise is full of sudden changes. A noisy image therefore needs cleaning first, but cleaning also blurs the edges you want to find.
+
+For this coursework in my final year at the University of Bath, I compared **14 filters** to see which best prepared two difficult images: a radar image of an island and an ultrasound scan of a foetus. The university supplied the two images. Every picture on this page is output from my own code.
+
+## Two images, two kinds of noise
+
+The radar image is covered in salt and pepper noise, which means random bright and dark specks. The north of the island is also much brighter than the south. The ultrasound scan has mostly dark specks, a fine texture and faint boundaries.
+
+I wrote the filters in Python and split them into two families:
+
+- **Linear filters,** such as the Gaussian and box filters, mix each pixel with its neighbours. I included three other types of mean here too.
+- **Non-linear filters,** such as the median, sort or select from the neighbouring values instead.
+
+Each filter looks at a small square window, called the kernel, around every pixel. I ran all 14 filters on both images with seven kernel sizes from 3 × 3 to 15 × 15, which made 196 filtered images.
+
+## The trade-off
+
+A larger kernel removes more noise and more detail. The Gaussian filter shows this clearly.
+
+<Figure
+  src="image-filtering/blur"
+  caption="The radar image after a Gaussian filter at four kernel sizes. The specks fade as the kernel grows, and so does the coastline."
+/>
+
+The **median** filter replaces each pixel with the middle value in its window. A single bright speck is never the middle value, so it vanishes, while a real edge survives.
+
+<Figure
+  src="image-filtering/median"
+  caption="Averaging (box filter, left) against the median (right) at the same kernel sizes. The median keeps a sharper boundary."
+/>
+
+## Filters that went wrong
+
+Some filters were a poor match, and it was worth finding out why.
+
+The **geometric mean** multiplies all the pixels in the window together. Many pixels in these images are at or near zero, and one zero makes the whole result zero. With a large kernel, most of the island disappeared.
+
+<Figure
+  src="image-filtering/geometric"
+  caption="The geometric mean at 3 × 3, 9 × 9 and 15 × 15. Dark pixels wipe out everything around them."
+/>
+
+The **min** and **max** filters keep only the darkest or brightest pixel in the window. Min removes bright specks but makes dark ones grow, and max does the opposite. Both turn the image into blocks.
+
+<Figure
+  src="image-filtering/minmax"
+  caption="Min filters (left) darken the image and max filters (right) brighten it. Both distort the coastline."
+/>
+
+## The cost of quality
+
+I timed every run. The Gaussian and box filters can be calculated in the frequency domain, where a slow sliding-window operation becomes one multiplication. The others had to visit every pixel in turn.
+
+| Filter on the ultrasound image, 5 × 5 |    Time |
+| :------------------------------------ | ------: |
+| Gaussian                              |  0.07 s |
+| Box                                   |  0.07 s |
+| Max                                   |   6.2 s |
+| Median                                |  31.5 s |
+| Contra-harmonic mean                  |  79.3 s |
+| Adaptive weighted median              | 115.7 s |
+
+These times are for my own Python loops. An optimised library would narrow the gap.
+
+## Finding the edges
+
+I picked the best kernel size for each filter by eye, then passed those images to a **Sobel** edge detector, which measures how quickly brightness changes at each pixel.
+
+On the **radar** image, the truncated median gave the cleanest lines but missed the darker southern side. The **contra-harmonic mean** at 5 × 5 kept the whole outline, so I chose that.
+
+<Figure
+  src="image-filtering/edges-island"
+  caption="Edges found in the radar image. The contra-harmonic mean (top left) keeps the faint southern edge. The midpoint filter (bottom right) leaves too much noise."
+/>
+
+On the **ultrasound** scan, the result was the other way round. The median filters, which did well on the radar image, gave weak edges. The simpler **Gaussian** filter at 11 × 11 was best.
+
+<Figure
+  src="image-filtering/foetus"
+  caption="The ultrasound scan after the Gaussian filter (left) and the median filter (right). They look similar, but the edge detector tells them apart."
+/>
+
+<Figure
+  src="image-filtering/edges-foetus"
+  caption="Edges found in the ultrasound scan. The Gaussian (top left) gives a clear outline, while the harmonic mean (bottom right) almost loses it."
+/>
+
+## What I learnt
+
+There is no single best filter. The right choice depends on the noise, contrast and texture of the image, and a slow, complex filter can lose to a fast, simple one.
+
+The main weakness in my method was the judging. I compared results by eye. A numerical score for edge quality would have made the choice easier to repeat and to defend.

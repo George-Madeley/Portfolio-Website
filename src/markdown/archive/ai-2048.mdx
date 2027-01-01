@@ -1,0 +1,67 @@
+2048 is a puzzle on a four-by-four grid. Each move slides every tile in one direction, equal tiles merge and double, and a new 2 or 4 appears. The aim is to reach the 2048 tile before the board fills up. In April 2022, two months after starting my [Wordle solver](/projects/archive/wordle-solver), I spent a week writing a Python program to play it.
+
+The program plays on the real website. It looks at the screen, decides on a move, presses an arrow key and looks again.
+
+## Reading the board by colour
+
+Every tile value has its own colour, so the program does not need to read numbers. It takes a screenshot, samples a small square near the corner of each tile, and averages the colour.
+
+<Figure
+  src="ai-2048/sampling"
+  caption="A frame from a recording I made during development in April 2022. The blue squares show where the program samples each tile, taken from its settings file."
+  width={520}
+/>
+
+At first I matched each sample to the average colour for each tile value. I soon replaced that with a nearest-neighbour lookup, which compares the sample with a list of colours already seen and takes the value of the closest match.
+
+<Figure
+  src="ai-2048/colours"
+  caption="The 128 colour samples the program had collected, drawn in their own colours and labelled by tile value. Some groups sit very close together, such as 2, 4 and empty squares."
+/>
+
+## Teaching it to correct itself
+
+The program knows what the board should look like after its own move, so it can check what it sees. If a tile on the screen does not match the prediction, and it is not a new 2 or 4, the program trusts the prediction and adds the new colour to its list. It collects its own training data as it plays.
+
+One case still needs a person. Only one tile can appear per turn, so if two seem to have appeared, something was misread. The program stops and asks for the right value.
+
+## Looking three moves ahead
+
+To choose a move, the program builds a tree of every sequence of three moves, up to 64 boards. It scores the boards at the end, finds the best one and makes the first move towards it.
+
+The difficult part is deciding what makes a board good. My first idea was to multiply each tile by its neighbours and add up the results, which rewards large tiles sitting together. The final version asks how far apart neighbours are instead:
+
+$$
+\text{score} = \sum_{\text{neighbours } a,\, b} \left| \log_2 a - \log_2 b \right|
+$$
+
+Here a lower score is better. The logarithm counts doublings, so 512 beside 256 differs by 1, while 512 beside 2 differs by 8. An empty neighbour costs the tile's full value, which encourages the program to keep tiles packed together.
+
+## The game it finished
+
+On 3 May 2022 the program completed its first full game. It made 233 moves and reached the 256 tile.
+
+<Figure
+  src="ai-2048/game"
+  caption="The final board of the recorded game. No move is left. The tiles add up to 522, which matches the program's log."
+  width={420}
+/>
+
+That is a long way from 2048, and it is the only game in the log. One game cannot tell you whether an idea works, so for this page the original decision code was run offline. A small test program took the place of the website and added the new tiles, with a 2 nine times out of ten. Each method played 500 games.
+
+<Figure
+  src="ai-2048/results"
+  caption="Highest tile reached in 500 simulated games per method. Both scoring methods look three moves ahead."
+/>
+
+The change of scoring was worth it. The final version reached 512 or higher in 59% of games, compared with 6% for the first idea and none for random moves. It reached 1024 in 6% of games, and never reached 2048.
+
+## Why it stops short
+
+The program plans as if no new tiles will appear. It looks three moves ahead on a board that will have changed after one. It also chases the single best board at the end of the tree, even if the way there is risky. A stronger player would consider where the next tile could land, and average over those possibilities.
+
+## What the project shows
+
+- **Check inputs against what you expect.** Comparing the screen with the prediction let the program find and fix its own reading errors.
+- **The scoring rule matters.** With the same three-move search, a different formula raised the most common highest tile from 256 to 512.
+- **Keep the player separate from the screen.** The decision code does not depend on the browser, so it could be tested on hundreds of games years later.
