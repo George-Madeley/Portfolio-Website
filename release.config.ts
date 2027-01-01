@@ -1,7 +1,7 @@
 import type { Options } from "semantic-release";
 
 const config: Options = {
-  branches: ["release", { name: "develop", prerelease: true }],
+  branches: ["release"],
   plugins: [
     [
       "@semantic-release/commit-analyzer",
