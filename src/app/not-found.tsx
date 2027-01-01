@@ -3,8 +3,11 @@ import Container from "@mui/material/Container";
 import Grid from "@mui/material/Grid";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
+import type { Metadata } from "next";
 
 import MeshBackground from "~/components/layout/MeshBackground";
+
+export const metadata: Metadata = { title: "Page Not Found" };
 
 export default function NotFound() {
   return (

@@ -5,10 +5,17 @@ import Grid from "@mui/material/Grid";
 import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
+import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import ExperienceTimeline from "~/components/ExperienceTimeline";
 import MeshBackground from "~/components/layout/MeshBackground";
+
+export const metadata: Metadata = {
+  title: "About Me",
+  description:
+    "The education, work experience and personal projects of George Madeley, Senior Software Engineer.",
+};
 
 export default function Page() {
   return (
