@@ -8,6 +8,7 @@ export default function SocialLinks() {
     <>
       <Tooltip title="GitHub">
         <IconButton
+          aria-label="GitHub"
           href="https://github.com/George-Madeley"
           rel="noreferrer"
           sx={{ color: "text.primary" }}
@@ -18,6 +19,7 @@ export default function SocialLinks() {
       </Tooltip>
       <Tooltip title="LinkedIn">
         <IconButton
+          aria-label="LinkedIn"
           href="https://www.linkedin.com/in/georgemadeleybathcompsyseng"
           rel="noreferrer"
           sx={{ color: "text.primary" }}
