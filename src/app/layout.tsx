@@ -24,7 +24,10 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "Portfolio of George Madeley",
+  title: {
+    default: "George Madeley | Senior Software Engineer",
+    template: "%s | George Madeley",
+  },
   icons: ["/favicon.ico"],
   authors: [
     {

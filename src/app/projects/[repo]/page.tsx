@@ -8,6 +8,7 @@ import Grid from "@mui/material/Grid";
 import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
@@ -15,6 +16,12 @@ import gitHubFetch from "~/api/github";
 import RadialBackground from "~/components/layout/RadialBackground";
 import RepoMarkdown from "~/components/RepoMarkdown";
 import RepoStatistics from "~/components/RepoStatistics";
+
+export async function generateMetadata(
+  props: PageProps<"/projects/[repo]">
+): Promise<Metadata> {
+  return { title: (await props.params).repo };
+}
 
 export default async function Page(props: PageProps<"/projects/[repo]">) {
   const params = await props.params;

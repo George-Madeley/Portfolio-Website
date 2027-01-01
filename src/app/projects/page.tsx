@@ -5,11 +5,18 @@ import Grid from "@mui/material/Grid";
 import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
+import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import MeshBackground from "~/components/layout/MeshBackground";
 // import CommitMap from "~/components/CommitMap";
 import Projects from "~/components/Projects";
+
+export const metadata: Metadata = {
+  title: "Projects",
+  description:
+    "Software, electronics and engineering projects by George Madeley, with source code.",
+};
 
 interface PageProps {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
