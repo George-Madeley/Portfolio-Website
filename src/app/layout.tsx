@@ -77,7 +77,6 @@ export default function RootLayout({
       text: "george.madeley@outlook.com",
       id: "email",
     },
-    { text: "+44 7830 979199", id: "phone" },
   ];
   return (
     <html className={roboto.className} lang="en" suppressHydrationWarning>
