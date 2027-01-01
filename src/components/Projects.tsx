@@ -105,9 +105,7 @@ export default async function Projects(props: ProjectsProps) {
                     display: { xs: "none", sm: "none", md: "table-cell" },
                   }}
                 >
-                  {repo.language && (
-                    <Chip color="primary" label={repo.language} />
-                  )}
+                  {repo.language && <Chip label={repo.language} />}
                 </TableCell>
                 <TableCell align="right">
                   <Button
