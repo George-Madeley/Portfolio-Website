@@ -4,6 +4,7 @@ import { decomposeColor } from "@mui/material/styles";
 import { useEffect, useRef } from "react";
 
 import { Particle } from "~/classes/Particle";
+import { createShapeMask } from "~/utils/shape";
 
 interface WaveGridProps {
   particleSize?: number;
@@ -13,6 +14,8 @@ interface WaveGridProps {
   maxDistance?: number;
   gridSize?: number;
   strokeStyle?: string;
+  /** Decides the shape of the grid: the same seed gives the same shape */
+  seed: number;
 }
 
 // Particles closer than this (in CSS pixels) are joined by a line
@@ -26,6 +29,8 @@ export default function WaveGrid(props: WaveGridProps) {
   const maxDistance = props.maxDistance ?? 100;
   const gridSize = props.gridSize ?? 30;
   const strokeStyle = props.strokeStyle ?? "rgb(180, 120, 255)";
+
+  const { seed } = props;
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -64,8 +69,11 @@ export default function WaveGrid(props: WaveGridProps) {
       const numX = Math.floor(width / gridSize);
       const numY = Math.floor(height / gridSize);
 
+      const mask = createShapeMask(numX, numY, seed);
+
       for (let y = 0; y < numY; y++) {
         for (let x = 0; x < numX; x++) {
+          if (!mask[y * numX + x]) continue;
           particlesArray.push(
             new Particle(
               x * gridSize + gridSize / 2,
@@ -205,6 +213,7 @@ export default function WaveGrid(props: WaveGridProps) {
     maxDistance,
     particleDensity,
     particleSize,
+    seed,
     startColor,
     strokeStyle,
   ]);
