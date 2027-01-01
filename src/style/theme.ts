@@ -1,7 +1,13 @@
 "use client";
 import { cyan, teal } from "@mui/material/colors";
-import { ColorSystemOptions, createTheme } from "@mui/material/styles";
+import { ColorSystemOptions, createTheme, Theme } from "@mui/material/styles";
 import Link from "next/link";
+
+/**
+ * Dark enough for white text on top, and for teal text on light backgrounds (at
+ * least 4.5:1). For teal text on dark backgrounds, use `primary.light`.
+ */
+const primary = { main: "#008376", light: teal[300], contrastText: "#fff" };
 
 /* ---------------------------------- dark ---------------------------------- */
 
@@ -14,9 +20,7 @@ export const darkLevel4 = "#282828";
 const darkColorScheme: ColorSystemOptions = {
   palette: {
     mode: "dark",
-    primary: {
-      main: teal[500],
-    },
+    primary,
     secondary: {
       main: cyan[700],
     },
@@ -38,9 +42,7 @@ export const lightLevel4 = "#CAD9D8";
 const lightColorScheme: ColorSystemOptions = {
   palette: {
     mode: "light",
-    primary: {
-      main: teal[500],
-    },
+    primary,
     secondary: {
       main: cyan[700],
     },
@@ -49,6 +51,12 @@ const lightColorScheme: ColorSystemOptions = {
       paper: "#F7FFFF",
     },
   },
+};
+
+/** Teal text has to be lighter to stand out on a dark background */
+const darkPrimaryText = {
+  style: ({ theme }: { theme: Theme }) =>
+    theme.applyStyles("dark", { color: theme.vars?.palette.primary.light }),
 };
 
 /* ---------------------------------- theme --------------------------------- */
@@ -77,12 +85,20 @@ const theme = createTheme({
       defaultProps: {
         component: Link,
       },
+      variants: [{ props: { color: "primary" }, ...darkPrimaryText }],
     },
     MuiButton: {
       defaultProps: {
         variant: "contained",
         LinkComponent: Link,
       },
+      variants: [
+        {
+          props: { color: "primary", variant: "outlined" },
+          ...darkPrimaryText,
+        },
+        { props: { color: "primary", variant: "text" }, ...darkPrimaryText },
+      ],
     },
     MuiListItemButton: {
       defaultProps: {

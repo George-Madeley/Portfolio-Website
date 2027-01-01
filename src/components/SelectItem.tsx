@@ -80,6 +80,7 @@ export default function SelectItem({
               sx={{
                 bgcolor: "rgba(var(--mui-palette-primary-mainChannel) / 0.2)",
                 color: "primary.main",
+                ".dark &": { color: "primary.light" },
                 "& .MuiChip-label": {
                   px: 1,
                   py: 0.25,
