@@ -11,9 +11,9 @@ interface VersionTagProps extends ChipProps {
 export default async function VersionTag(props: VersionTagProps) {
   const { owner, repo, ...chipProps } = props;
 
-  // The latest release excludes the prereleases that `develop` publishes, and
-  // unlike the tags list it is not an arbitrary ordering. Revalidating hourly
-  // stops the version freezing at whatever existed when the page was built.
+  // Unlike the tags list, the latest release is not an arbitrary ordering.
+  // Revalidating hourly stops the version freezing at whatever existed when the
+  // page was built.
   const release = await gitHubFetch(
     "GET /repos/{owner}/{repo}/releases/latest",
     {
