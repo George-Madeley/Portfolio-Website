@@ -118,16 +118,16 @@ export default function RootLayout({
                     gridProps: { size: { xs: 12, sm: 6 } },
                     items: [
                       {
+                        title: "Forest-UI",
+                        link: "/projects/Forest-UI?owner=George-Madeley",
+                      },
+                      {
+                        title: "grpc-web-server",
+                        link: "/projects/grpc-web-server?owner=George-Madeley",
+                      },
+                      {
                         title: "EE40140-Magnetic-Induction-Tomography",
                         link: "/projects/EE40140-Magnetic-Induction-Tomography?owner=George-Madeley",
-                      },
-                      {
-                        title: "GameDevTV-Unity3D-RealmRush",
-                        link: "/projects/GameDevTV-Unity3D-RealmRush?owner=George-Madeley",
-                      },
-                      {
-                        title: "Biodevices App",
-                        link: "/projects/App?owner=Bath-Biodevices-Without-Borders",
                       },
                     ],
                   },

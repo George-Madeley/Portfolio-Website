@@ -475,17 +475,11 @@ export default function HomePage() {
             caption={featuredReposCaption}
             heading={featuredReposHeading}
             repos={[
+              { name: "Forest-UI", owner: "George-Madeley" },
+              { name: "grpc-web-server", owner: "George-Madeley" },
               {
                 name: "EE40140-Magnetic-Induction-Tomography",
                 owner: "George-Madeley",
-              },
-              {
-                name: "GameDevTV-Unity3D-RealmRush",
-                owner: "George-Madeley",
-              },
-              {
-                name: "App",
-                owner: "Bath-Biodevices-Without-Borders",
               },
             ]}
           />
