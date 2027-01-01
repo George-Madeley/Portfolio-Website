@@ -24,7 +24,8 @@ const withMDX = createMDX({
   extension: /\.(md|mdx)$/,
   options: {
     remarkPlugins: ["remark-gfm", "remark-math"],
-    rehypePlugins: ["rehype-katex"],
+    // Browsers draw MathML themselves, so KaTeX's stylesheet is not needed
+    rehypePlugins: [["rehype-katex", { output: "mathml" }]],
   },
 });
 
