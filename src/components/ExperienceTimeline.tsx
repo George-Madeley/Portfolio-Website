@@ -34,18 +34,19 @@ export default async function ExperienceTimeline() {
           );
           return (
             <Step id={`timeline-item-${index}`} key={exp.id}>
-              <ExperienceLabel
-                optional={
-                  <Typography variant="caption">{exp.timePeriod}</Typography>
-                }
-                step={index}
-              >
-                <Stack alignItems="center" direction="row" gap={1}>
-                  <Typography fontWeight={700}>{exp.position}</Typography> -
-                  <Typography color="textSecondary">
-                    {exp.company.name}
+              <ExperienceLabel step={index}>
+                {/* Inline, so a long title wraps to start under the date */}
+                <Typography>
+                  <Typography color="textSecondary" component="span">
+                    {exp.timePeriod}
+                  </Typography>{" "}
+                  <Typography component="span" fontWeight={700}>
+                    {exp.position}
+                  </Typography>{" "}
+                  <Typography color="textSecondary" component="span">
+                    - {exp.company.name}
                   </Typography>
-                </Stack>
+                </Typography>
               </ExperienceLabel>
               <StepContent>
                 <Card>
